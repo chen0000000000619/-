@@ -1,0 +1,3284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="kiln">
+  <title>礁溪在地美食全區指南｜六大生活圈與必吃店家探索</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Kiln palette */
+      --background: #f4f1ea;
+      --surface-container-low: #ebe6db;
+      --surface-container: #e3ddd0;
+      --surface-container-high: #d9d1c2;
+
+      --on-surface: #1c1b18;
+      --on-surface-variant: #5e5a51;
+
+      --outline: #1c1b18;
+      --outline-variant: #d2cbbd;
+
+      --primary: #1c1b18;
+      --on-primary: #f4f1ea;
+      --primary-container: #ebe6db;
+      --on-primary-container: #1c1b18;
+      --secondary: #4a5d46;
+      --secondary-container: #dde4d9;
+      --tertiary: #9e3b2b;
+      --tertiary-container: #f4e2de;
+      --error: #9e2a22;
+      --on-error: #f4f1ea;
+
+      --data-1: #4a5d46;
+      --data-2: #9e3b2b;
+      --data-3: #1c1b18;
+      --data-4: #8a6f48;
+      --data-context: #c7bfb0;
+
+      /* Fonts (Non-Latin paired with Kiln families) */
+      --font-headline: 'Noto Serif TC', 'Shippori Mincho', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Kiln Effects */
+      --rule-sumi-left: 2px solid var(--outline);
+      --rule-moss-left: 2px solid var(--secondary);
+      --rule-cinnabar-left: 2px solid var(--tertiary);
+      --rule-sumi: 1px solid var(--outline);
+      --rule-linen: 1px solid var(--outline-variant);
+      --label-tracking: 0.14em;
+
+      /* 3. Shared tokens */
+      --positive: #3f5e42;
+      --warning: #8a6f48;
+      --focus: #9e3b2b;
+
+      /* Dashboard / Data Explorer Type Scale */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .label-mono {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .label-zh {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule-sumi);
+    }
+    .masthead-main {
+      max-width: 65ch;
+    }
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: var(--space-xs) 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .masthead-desc {
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+    .masthead-aside {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-md);
+      flex-shrink: 0;
+    }
+    .seal-stamp {
+      border: 1px solid var(--tertiary);
+      color: var(--tertiary);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      letter-spacing: 0.12em;
+      padding: var(--space-sm) var(--space-xs);
+      writing-mode: vertical-rl;
+      line-height: 1.3;
+      user-select: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--rule-sumi);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-accent {
+      background-color: var(--tertiary-container);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn-accent:hover {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 0.875rem;
+      font-size: 0.8125rem;
+    }
+
+    /* Washi KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .washi-card {
+      background-color: var(--surface-container-low);
+      border-left: var(--rule-sumi-left);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .washi-card .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .washi-card .kpi-note {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--secondary);
+    }
+
+    /* Section divider */
+    .section-block {
+      padding-top: var(--space-lg);
+      border-top: var(--rule-linen);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    /* Interactive Map Schematic + Zone Spotlight */
+    .geo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .schematic-panel {
+      background-color: var(--surface-container-low);
+      border: var(--rule-linen);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .schematic-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .schematic-svg-wrap {
+      width: 100%;
+      min-height: 360px;
+      background-color: var(--background);
+      border: var(--rule-linen);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .schematic-svg {
+      width: 100%;
+      height: auto;
+      min-height: 360px;
+      display: block;
+    }
+    .zone-node {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .zone-node:focus-visible {
+      outline: 2px solid var(--focus);
+    }
+    .zone-node-bg {
+      fill: var(--surface-container-low);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      transition: fill var(--dur-short) var(--ease-out), stroke var(--dur-short) var(--ease-out);
+    }
+    .zone-node:hover .zone-node-bg {
+      fill: var(--surface-container-high);
+    }
+    .zone-node.is-active .zone-node-bg {
+      fill: var(--primary);
+      stroke: var(--primary);
+    }
+    .zone-node.is-active .zone-node-title,
+    .zone-node.is-active .zone-node-meta {
+      fill: var(--on-primary);
+    }
+    .zone-node.is-active .zone-node-badge {
+      fill: var(--tertiary);
+    }
+    .zone-node-title {
+      font-family: var(--font-headline);
+      font-size: 13px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+    .zone-node-meta {
+      font-family: var(--font-label);
+      font-size: 10.5px;
+      fill: var(--on-surface-variant);
+    }
+    .zone-node-badge {
+      fill: var(--secondary);
+    }
+    .zone-node-badge-text {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 500;
+      fill: var(--on-primary);
+    }
+
+    .spotlight-panel {
+      background-color: var(--surface-container-low);
+      border-left: var(--rule-moss-left);
+      border-top: var(--rule-linen);
+      border-right: var(--rule-linen);
+      border-bottom: var(--rule-linen);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .spotlight-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--rounded);
+      border: var(--rule-linen);
+      background-color: var(--background);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--secondary);
+    }
+    .tag-cinnabar {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      background-color: var(--tertiary-container);
+    }
+    .tag-sumi {
+      border-color: var(--outline);
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+    .spotlight-tip {
+      background-color: var(--background);
+      border-left: var(--rule-cinnabar-left);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .spotlight-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pick-chip {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border: var(--rule-linen);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .pick-chip:hover {
+      background-color: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    /* Insights & Chart Row */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .panel-box {
+      background-color: var(--surface-container-low);
+      border: var(--rule-linen);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      height: 270px;
+    }
+
+    /* Timeline Buttons */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .timeline-slot {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 52px;
+      border: var(--rule-linen);
+      border-left: 2px solid var(--outline-variant);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-slot:hover {
+      background-color: var(--surface-container);
+      border-left-color: var(--outline);
+    }
+    .timeline-slot.is-active {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+      border-left: 3px solid var(--tertiary);
+    }
+    .slot-time {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .slot-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .slot-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Scallion Pancake Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.kiln-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.kiln-table thead th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule-sumi);
+      border-bottom: var(--rule-sumi);
+      font-weight: 600;
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    table.kiln-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-linen);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    table.kiln-table tbody tr:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Directory Controls */
+    .zone-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .zone-tab {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: var(--rule-linen);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .zone-tab:hover {
+      background-color: var(--surface-container-high);
+    }
+    .zone-tab.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .zone-tab .tab-count {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto;
+      gap: var(--space-md);
+      align-items: end;
+      background-color: var(--surface-container-low);
+      border: var(--rule-linen);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .input-control,
+    .select-control {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .select-control {
+      padding-right: 2rem;
+    }
+    .input-control:focus,
+    .select-control:focus {
+      border-color: var(--outline);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--focus);
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .cat-pill {
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border-radius: var(--rounded);
+      border: var(--rule-linen);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .cat-pill:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .cat-pill.is-active {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule-linen);
+    }
+    .status-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .status-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Shop Cards Grid */
+    .shops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .shop-card {
+      background-color: var(--surface-container-low);
+      border: var(--rule-linen);
+      border-left: var(--rule-sumi-left);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .shop-card.is-saved {
+      border-left: var(--rule-cinnabar-left);
+    }
+    .shop-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .shop-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .shop-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .shop-header-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .shop-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .rating-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--tertiary);
+      background-color: var(--tertiary-container);
+      padding: 0.125rem 0.45rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .shop-signature {
+      background-color: var(--background);
+      border-left: var(--rule-moss-left);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .shop-signature strong {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .shop-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.65;
+    }
+    .shop-footer {
+      border-top: var(--rule-linen);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .shop-facts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .fact-line {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .fact-key {
+      font-weight: 600;
+      color: var(--on-surface);
+      min-width: 2.5rem;
+      flex-shrink: 0;
+    }
+    .shop-card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .price-note {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background-color: var(--surface-container-low);
+      border: var(--rule-linen);
+      border-left: var(--rule-cinnabar-left);
+      padding: var(--space-xl);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Pocket Itinerary Panel */
+    .itinerary-panel {
+      background-color: var(--surface-container-low);
+      border: var(--rule-sumi);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .saved-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .saved-item {
+      background-color: var(--background);
+      border: var(--rule-linen);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .saved-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .saved-item-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .saved-item-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .memo-input {
+      width: 100%;
+      min-height: 72px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--rule-linen);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .inline-feedback {
+      font-size: 0.8125rem;
+      color: var(--positive);
+      font-weight: 500;
+      min-height: 1.25rem;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--rule-sumi);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .geo-grid,
+      .insights-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .masthead {
+        flex-direction: column;
+      }
+      .masthead-aside {
+        flex-direction: row-reverse;
+        align-items: center;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .seal-stamp {
+        writing-mode: horizontal-tb;
+        padding: var(--space-xs) var(--space-sm);
+      }
+      .kpi-grid,
+      .filter-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .timeline-slot {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- 1. Masthead -->
+    <header class="masthead">
+      <div class="masthead-main">
+        <div class="label-mono">YILAN JIAOXI CULINARY INDEX · 2026 EDITION</div>
+        <h1 class="display-title">礁溪在地美食全區指南</h1>
+        <p class="section-sub">六大美食生活圈 × 排隊小吃、甕窯烤雞、海燒與山麓茶屋深度導覽</p>
+        <p class="masthead-desc">
+          礁溪的味覺版圖沿著溫泉水脈與交通軸線自然展開：從火車站前不開車就能邊走邊吃的百年老店與蔥油餅，到湯圍溝畔的爆汁小籠包與深夜居酒屋，再延伸至省道旁的龍眼木甕窯雞與山麓田園咖啡。依區域與時段自由篩選，規劃專屬你的泡湯覓食路線。
+        </p>
+      </div>
+      <div class="masthead-aside">
+        <div class="seal-stamp" aria-label="礁溪食誌二零二六">礁溪食誌・二〇二六</div>
+        <button type="button" class="btn btn-accent" onclick="scrollToItinerary()" id="btn-top-itinerary">
+          <i data-lucide="bookmark" aria-hidden="true"></i>
+          <span>口袋名單 (<span id="top-saved-count">0</span>)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Headline KPIs -->
+    <section aria-label="礁溪美食版圖概覽">
+      <div class="kpi-grid">
+        <div class="washi-card">
+          <span class="label-mono">ZONES · 區域劃分</span>
+          <div class="kpi-value">6 大生活圈</div>
+          <span class="kpi-note">步行核心圈 × 3 · 車行景觀帶 × 3</span>
+        </div>
+        <div class="washi-card">
+          <span class="label-mono">DIRECTORY · 精選收錄</span>
+          <div class="kpi-value" id="kpi-total-shops">60 間名店</div>
+          <span class="kpi-note">涵蓋銅板小吃、合菜烤雞、海燒與甜點</span>
+        </div>
+        <div class="washi-card">
+          <span class="label-mono">WALKABILITY · 免開車</span>
+          <div class="kpi-value" id="kpi-walk-shops">40 間步行圈</div>
+          <span class="kpi-note">車站至湯圍溝走路 1–10 分鐘即開吃</span>
+        </div>
+        <div class="washi-card">
+          <span class="label-mono">ICONIC · 蔥油餅四強</span>
+          <div class="kpi-value">07:00–20:00</div>
+          <span class="kpi-note">第一站早場 → 柯氏午後 → 頂好／星寶</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Spatial Schematic & Zone Spotlight -->
+    <section class="section-block" aria-labelledby="heading-geo">
+      <div class="section-header-row">
+        <div>
+          <span class="label-mono">01 · SPATIAL DIRECTORY</span>
+          <h2 class="section-title" id="heading-geo">礁溪六大美食生活圈示意圖</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="selectZone('all')">顯示全部區域店家</button>
+      </div>
+
+      <div class="geo-grid">
+        <!-- Honest Spatial Schematic SVG (No fake street tiles per maps.md) -->
+        <div class="schematic-panel">
+          <div class="schematic-toolbar">
+            <span class="label-zh">點擊下方任一生活圈節點，即時篩選該區店家並查看導覽建議</span>
+            <span class="label-mono">SCHEMATIC · NO SCALE</span>
+          </div>
+          <div class="schematic-svg-wrap">
+            <svg class="schematic-svg" viewBox="0 0 640 390" role="img" aria-label="礁溪鄉六大美食生活圈空間相對位置示意圖">
+              <!-- Mountain / Foothills Backdrop (West) -->
+              <path d="M0,0 L215,0 C195,85 205,165 180,255 C165,310 175,355 190,390 L0,390 Z" fill="var(--surface-container-low)" />
+              <path d="M25,115 L70,58 L112,102 L145,68 L185,120" fill="none" stroke="var(--outline-variant)" stroke-width="1.5" />
+              <text x="18" y="32" class="zone-node-meta">WEST · 雪山山脈麓 / 五峰旗 / 林美</text>
+
+              <!-- Highway 9 Spine (North-South axis) -->
+              <line x1="365" y1="18" x2="365" y2="375" stroke="var(--outline-variant)" stroke-width="6" stroke-linecap="round" />
+              <line x1="365" y1="18" x2="365" y2="375" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="5 5" />
+              <text x="376" y="30" class="zone-node-meta">↑ 往頭城・國道五號</text>
+              <text x="376" y="378" class="zone-node-meta">↓ 往宜蘭市・四城</text>
+
+              <!-- Railway Reference Line -->
+              <line x1="472" y1="18" x2="472" y2="375" stroke="var(--data-context)" stroke-width="2" stroke-dasharray="3 4" />
+              <circle cx="472" cy="236" r="5" fill="var(--tertiary)" />
+              <text x="482" y="240" class="zone-node-meta">台鐵礁溪站</text>
+
+              <!-- Longtan Lake Landmark -->
+              <ellipse cx="96" cy="322" rx="34" ry="18" fill="var(--secondary-container)" stroke="var(--secondary)" stroke-width="1" />
+              <text x="72" y="326" class="zone-node-meta">龍潭湖</text>
+
+              <!-- Connectors from central spine to outer zones -->
+              <line x1="200" y1="210" x2="265" y2="210" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <line x1="440" y1="295" x2="495" y2="295" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 3" />
+
+              <!-- Zone Node 5: 省道三段與七段 -->
+              <g class="zone-node" id="svg-zone-highway37" tabindex="0" role="button" aria-label="篩選 省道三段與七段 甕窯雞帶" onclick="selectZone('highway37')" onkeydown="handleSvgKey(event, 'highway37')">
+                <rect class="zone-node-bg" x="260" y="42" width="215" height="62" rx="2" />
+                <text class="zone-node-title" x="274" y="66">05 省道三・七段烤雞帶</text>
+                <text class="zone-node-meta" x="274" y="86">甕窯雞・火山爆發雞・臭豆腐</text>
+                <rect class="zone-node-badge" x="424" y="50" width="40" height="18" rx="2" />
+                <text class="zone-node-badge-text" x="431" y="63">自駕</text>
+              </g>
+
+              <!-- Zone Node 3: 礁溪路五、六段 -->
+              <g class="zone-node" id="svg-zone-highway56" tabindex="0" role="button" aria-label="篩選 礁溪路五、六段 轉運站與麵包帶" onclick="selectZone('highway56')" onkeydown="handleSvgKey(event, 'highway56')">
+                <rect class="zone-node-bg" x="260" y="118" width="215" height="62" rx="2" />
+                <text class="zone-node-title" x="274" y="142">03 礁溪路五、六段</text>
+                <text class="zone-node-meta" x="274" y="162">轉運站・足湯拉麵・奶油麵包</text>
+                <rect class="zone-node-badge" x="424" y="126" width="40" height="18" rx="2" />
+                <text class="zone-node-badge-text" x="431" y="139">步行</text>
+              </g>
+
+              <!-- Zone Node 2: 湯圍溝核心區 -->
+              <g class="zone-node" id="svg-zone-tangweigou" tabindex="0" role="button" aria-label="篩選 湯圍溝溫泉核心區" onclick="selectZone('tangweigou')" onkeydown="handleSvgKey(event, 'tangweigou')">
+                <rect class="zone-node-bg" x="225" y="194" width="215" height="64" rx="2" />
+                <text class="zone-node-title" x="239" y="218">02 湯圍溝溫泉核心區</text>
+                <text class="zone-node-meta" x="239" y="238">德陽・仁愛｜湯包・豆花・居酒屋</text>
+                <rect class="zone-node-badge" x="389" y="202" width="40" height="18" rx="2" />
+                <text class="zone-node-badge-text" x="396" y="215">步行</text>
+              </g>
+
+              <!-- Zone Node 1: 車站步行圈 -->
+              <g class="zone-node" id="svg-zone-station" tabindex="0" role="button" aria-label="篩選 礁溪車站步行圈" onclick="selectZone('station')" onkeydown="handleSvgKey(event, 'station')">
+                <rect class="zone-node-bg" x="455" y="200" width="172" height="64" rx="2" />
+                <text class="zone-node-title" x="467" y="224">01 車站步行圈</text>
+                <text class="zone-node-meta" x="467" y="244">四段｜柯氏・吳記・爆漿饅頭</text>
+                <rect class="zone-node-badge" x="577" y="208" width="40" height="18" rx="2" />
+                <text class="zone-node-badge-text" x="584" y="221">步行</text>
+              </g>
+
+              <!-- Zone Node 4: 中山路一、二段舊街 -->
+              <g class="zone-node" id="svg-zone-zhongshan" tabindex="0" role="button" aria-label="篩選 中山路一、二段 舊街日常" onclick="selectZone('zhongshan')" onkeydown="handleSvgKey(event, 'zhongshan')">
+                <rect class="zone-node-bg" x="258" y="280" width="215" height="64" rx="2" />
+                <text class="zone-node-title" x="272" y="304">04 中山路一、二段舊街</text>
+                <text class="zone-node-meta" x="272" y="324">八寶冬粉・魚羹・海燒・烤肉</text>
+                <rect class="zone-node-badge" x="422" y="288" width="40" height="18" rx="2" />
+                <text class="zone-node-badge-text" x="429" y="301">步行</text>
+              </g>
+
+              <!-- Zone Node 6: 山麓田園與龍潭 -->
+              <g class="zone-node" id="svg-zone-foothills" tabindex="0" role="button" aria-label="篩選 山麓田園與龍潭玉田景觀帶" onclick="selectZone('foothills')" onkeydown="handleSvgKey(event, 'foothills')">
+                <rect class="zone-node-bg" x="18" y="160" width="184" height="88" rx="2" />
+                <text class="zone-node-title" x="30" y="186">06 山麓田園・龍潭玉田</text>
+                <text class="zone-node-meta" x="30" y="206">林美・白石腳・白雲・興農・玉龍</text>
+                <text class="zone-node-meta" x="30" y="224">夜景披薩・抹茶山・烤魚・香腸</text>
+                <rect class="zone-node-badge" x="152" y="168" width="40" height="18" rx="2" />
+                <text class="zone-node-badge-text" x="159" y="181">車行</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Dynamic Zone Spotlight Card -->
+        <aside class="spotlight-panel" id="zone-spotlight" aria-live="polite">
+          <!-- Populated dynamically by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. Timing Timeline & Regional Chart -->
+    <section class="section-block" aria-labelledby="heading-insights">
+      <div>
+        <span class="label-mono">02 · RHYTHM & DISTRIBUTION</span>
+        <h2 class="section-title" id="heading-insights">一日爆食時段動線與區域店數分佈</h2>
+      </div>
+
+      <div class="insights-grid">
+        <!-- Time Slot Filter Panel -->
+        <div class="panel-box">
+          <div>
+            <span class="label-mono">CHRONOLOGY · 錯峰攻略</span>
+            <h3 class="section-title">依時段挑選吃什麼（點擊即篩選名錄）</h3>
+          </div>
+          <div class="timeline-list" id="timeline-slots">
+            <button type="button" class="timeline-slot" data-time="breakfast" onclick="selectTimeSlot('breakfast')">
+              <span class="slot-time">06:30–10:30</span>
+              <div>
+                <div class="slot-title">晨間車站與舊街早點</div>
+                <div class="slot-desc">第一站蔥油餅、初熱壓吐司、清珍蔥燒餅、正常小湯包、肉包老店</div>
+              </div>
+              <span class="tag">篩選</span>
+            </button>
+            <button type="button" class="timeline-slot" data-time="meal" onclick="selectTimeSlot('meal')">
+              <span class="slot-time">11:00–14:00</span>
+              <div>
+                <div class="slot-title">爆汁湯包、鴨片飯與省道烤雞</div>
+                <div class="slot-desc">正好鮮肉小籠包、玉仁八寶冬粉、陳旺記、三民大飯店、甕窯雞</div>
+              </div>
+              <span class="tag">篩選</span>
+            </button>
+            <button type="button" class="timeline-slot" data-time="snack" onclick="selectTimeSlot('snack')">
+              <span class="slot-time">14:00–17:30</span>
+              <div>
+                <div class="slot-title">散步下午茶・蔥油餅配花生捲</div>
+                <div class="slot-desc">柯氏＋吳記經典組合、白水豆花、和平豆花、抹茶山下、日光山茶屋</div>
+              </div>
+              <span class="tag">篩選</span>
+            </button>
+            <button type="button" class="timeline-slot" data-time="dinner" onclick="selectTimeSlot('dinner')">
+              <span class="slot-time">17:30–20:30</span>
+              <div>
+                <div class="slot-title">現撈海燒、烤魚與夜景窯烤披薩</div>
+                <div class="slot-desc">來益漁行海燒、塭底烤魚、空ㄟ農場賞夜景、福哥／天下第一窯烤雞</div>
+              </div>
+              <span class="tag">篩選</span>
+            </button>
+            <button type="button" class="timeline-slot" data-time="latenight" onclick="selectTimeSlot('latenight')">
+              <span class="slot-time">20:30–01:00</span>
+              <div>
+                <div class="slot-title">泡湯後炭火居酒屋與烤肉宵夜</div>
+                <div class="slot-desc">日嚐、買醉串燒、林北烤好、跨力酒食、藍城燒貨、阿亮／阿和烤肉</div>
+              </div>
+              <span class="tag">篩選</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Regional Chart Panel -->
+        <div class="panel-box">
+          <div>
+            <span class="label-mono">BREAKDOWN · 區域密度</span>
+            <h3 class="section-title">各生活圈收錄店家數（點擊長條可切換區域）</h3>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="zoneChart" aria-label="礁溪六大美食區域店家數分佈圖"></canvas>
+          </div>
+          <p class="shop-desc">
+            湯圍溝核心區、車站步行圈與中山路舊街共集中逾六成步行可達名店；自駕旅客則可順遊省道三至七段與山麓田園景觀帶。
+          </p>
+        </div>
+      </div>
+
+      <!-- Scallion Pancake 4-Way Matrix -->
+      <div class="panel-box">
+        <div class="section-header-row">
+          <div>
+            <span class="label-mono">SPECIAL COMPARISON · 礁溪名物</span>
+            <h3 class="section-title">礁溪蔥油餅四強怎麼選？一句話攻略</h3>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="filterByKeyword('蔥')">在名錄中查看所有蔥油餅與蔥派</button>
+        </div>
+        <div class="table-wrap">
+          <table class="kiln-table">
+            <thead>
+              <tr>
+                <th>店家名稱</th>
+                <th>所在生活圈與位置</th>
+                <th>餅皮與口感特色</th>
+                <th>最佳時段與點法建議</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>柯氏蔥油餅</strong></td>
+                <td>車站步行圈｜礁溪路四段128號</td>
+                <td>餅皮與蛋分開半油煎炸，外脆內蓬鬆如小蛋糕，半熟蛋配滿滿三星蔥</td>
+                <td><strong>下午排隊首選</strong>｜三種自刷醬：「不辣」蒜蓉＋甜辣、「要辣」甜辣＋鹹辣椒；週三休</td>
+              </tr>
+              <tr>
+                <td><strong>第一站蔥油餅</strong></td>
+                <td>五六段轉運站｜礁溪路六段・公園北路口</td>
+                <td>外酥內 Q 近似古早味蛋餅，最大特色是生蔥免費加</td>
+                <td><strong>早餐場唯一首選</strong>｜四強中唯一早上開賣，下午收攤</td>
+              </tr>
+              <tr>
+                <td><strong>頂好蔥油餅</strong></td>
+                <td>五六段轉運站｜礁溪路五段（湯圍溝旁）</td>
+                <td>餐車型外帶攤，炸蛋蔥油餅香氣足、蔥量紮實</td>
+                <td><strong>傍晚泡湯散步順買</strong>｜下午開賣（週間有公休）</td>
+              </tr>
+              <tr>
+                <td><strong>星寶蔥達人</strong></td>
+                <td>湯圍溝核心區｜德陽路68號（五段亦有據點）</td>
+                <td>三星蔥農自營，蚊香造型捲入整段三星蔥，不是餅是「蔥派」，蔥汁最多</td>
+                <td><strong>拍照打卡首選</strong>｜造型吸睛，另有三星蔥油餅與紅豆煎餅，也可買生派回家煎</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Searchable & Filterable Shop Directory -->
+    <section class="section-block" id="directory-section" aria-labelledby="heading-directory">
+      <div class="section-header-row">
+        <div>
+          <span class="label-mono">03 · SHOP EXPLORER</span>
+          <h2 class="section-title" id="heading-directory">礁溪必吃美食店家特色名錄</h2>
+        </div>
+        <div class="label-zh">點擊「＋ 加入口袋」可將店家收藏至下方個人美食路線</div>
+      </div>
+
+      <!-- Region Tabs -->
+      <div class="zone-tabs" id="zone-tabs" role="tablist" aria-label="區域分類篩選">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="filter-bar">
+        <div class="field-group">
+          <label class="field-label" for="search-input">關鍵字搜尋（店名 / 路名 / 特色菜）</label>
+          <input type="text" id="search-input" class="input-control" placeholder="例如：小籠包、三星蔥、烤魚、豆花、德陽路…" oninput="onSearchInput(this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="category-select">料理類型</label>
+          <select id="category-select" class="select-control" onchange="onCategoryChange(this.value)">
+            <option value="all">全部料理類型</option>
+            <option value="snack">排隊小吃・傳統點心</option>
+            <option value="noodle">蔥油餅・麵食・早點</option>
+            <option value="chicken">甕窯烤雞・台式合菜</option>
+            <option value="seafood">海鮮海燒・鍋物・定食</option>
+            <option value="cafe">咖啡茶屋・甜點・伴手禮</option>
+            <option value="izakaya">居酒屋・炭烤・宵夜</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="time-select">建議用餐時段</label>
+          <select id="time-select" class="select-control" onchange="onTimeChange(this.value)">
+            <option value="all">全時段不限</option>
+            <option value="breakfast">早點・早午餐 (06:30–10:30)</option>
+            <option value="meal">午晚餐正餐 (11:00–20:30)</option>
+            <option value="snack">下午茶・散步甜品</option>
+            <option value="dinner">傍晚夜景・聚餐大餐</option>
+            <option value="latenight">深夜居酒屋・宵夜 (20:30+)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="transport-select">交通方式</label>
+          <select id="transport-select" class="select-control" onchange="onTransportChange(this.value)">
+            <option value="all">不限交通方式</option>
+            <option value="walk">免開車步行可達</option>
+            <option value="drive">建議自駕或計程車</option>
+          </select>
+        </div>
+        <button type="button" class="btn" onclick="resetAllFilters()">重設條件</button>
+      </div>
+
+      <!-- Category Quick Pills + Status -->
+      <div class="status-strip">
+        <div class="status-text" id="directory-status">正在載入店家資料…</div>
+        <div class="status-actions">
+          <button type="button" class="cat-pill" id="btn-only-saved" onclick="toggleOnlySaved()">
+            <i data-lucide="bookmark" aria-hidden="true"></i>
+            <span>只看已收藏 (<span id="filter-saved-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shop Cards Container -->
+      <div class="shops-grid" id="shops-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 6. Personal Pocket Itinerary (Persistent via notebookAppApi) -->
+    <section class="section-block" id="itinerary-section" aria-labelledby="heading-itinerary">
+      <div class="itinerary-panel">
+        <div class="section-header-row">
+          <div>
+            <span class="label-mono">04 · POCKET ITINERARY</span>
+            <h2 class="section-title" id="heading-itinerary">我的礁溪美食口袋名單</h2>
+          </div>
+          <div class="status-actions">
+            <button type="button" class="btn btn-sm" onclick="exportItinerary()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>匯出行程清單 (.txt)</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-clear-saved" onclick="clearSavedShops(this)">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              <span>清空名單</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Starter Presets -->
+        <div class="preset-row">
+          <span class="label-zh">快速套用推薦路線：</span>
+          <button type="button" class="pick-chip" onclick="loadPreset('walk')">路線 A：火車站＋湯圍溝免開車一日遊</button>
+          <button type="button" class="pick-chip" onclick="loadPreset('feast')">路線 B：自駕烤雞＋海燒＋臭豆腐豪邁團</button>
+          <button type="button" class="pick-chip" onclick="loadPreset('cafe')">路線 C：山麓景觀咖啡＋甜點伴手禮控</button>
+        </div>
+
+        <!-- Saved Shops List or Empty State -->
+        <div id="saved-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Trip Memo -->
+        <div class="field-group">
+          <label class="field-label" for="trip-memo">個人行前備註（例如：預計週六上午先排正好小籠包、傍晚搭接駁上空ㄟ農場…系統將自動保存）</label>
+          <textarea id="trip-memo" class="memo-input" placeholder="寫下你的出發時間、同伴人數、或想特別避開公休日的店家提醒…" oninput="onMemoInput(this.value)"></textarea>
+        </div>
+
+        <div class="inline-feedback" id="itinerary-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 7. Footer & Sources -->
+    <footer class="page-footer">
+      <div><strong>資料來源與編註</strong></div>
+      <div>
+        本指南彙整自「2026 礁溪鄉美食推薦（Trip Moments）」、「2026礁溪排隊美食懶人包（傳藝花時間）」、「吃貨必收藏的礁溪經典小吃（日光綠築 LOHERB Villa）」、「宜蘭礁溪美食推薦（KKday）」、「宜蘭礁溪美食激推25家（食尚玩家）」、「礁溪溫泉街小吃攻略（宜蘭礁溪民宿網）」、「礁溪火車站美食推薦（GOMAJI）」、「礁溪爆食全攻略（夏朶沙灘渡假會館）」、「礁溪美食推薦2026必吃37選（宜蘭民宿網）」、「礁溪美食攻略（宜蘭美食網）」及礁溪美食一日行程彙整資料。
+      </div>
+      <div>
+        實際營業時間、公休日、價格與是否完售以各店家現場及官方公告為準；假日熱門名店建議中午前或錯峰造訪。
+      </div>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const ZONES = [
+      {
+        id: `station`,
+        code: `ZONE 01 · STATION WALK`,
+        name: `礁溪車站步行圈`,
+        roads: `礁溪路四段・育龍路・溫泉路南段`,
+        transport: `walk`,
+        transportLabel: `免開車步行 1–10 分鐘`,
+        summary: `出台鐵礁溪站即達的散步吃貨起點。一條礁溪路四段就集結超過五十年歷史的柯氏蔥油餅、現刨吳記花生捲冰淇淋、爆漿饅頭、古早味豆花與手作早午餐，入夜還能吃溫體牛與深夜串燒。`,
+        tip: `柯氏蔥油餅與吳記花生捲冰淇淋午後排隊最長，可避開尖峰時段；吃完花生捲許多熟客會到旁有冷氣的店家歇腳享用。春捲伯只賣春捲與蝦餅，適合邊逛邊吃。`
+      },
+      {
+        id: `tangweigou`,
+        code: `ZONE 02 · TANGWEIGOU CORE`,
+        name: `湯圍溝溫泉核心區`,
+        roads: `德陽路・仁愛路・忠孝路・信義路・育才路`,
+        transport: `walk`,
+        transportLabel: `車站步行約 10 分鐘`,
+        summary: `圍繞湯圍溝溫泉公園的溫泉街美食心臟地帶。涵蓋「平民版宜蘭鼎泰豐」鮮肉小籠包、五星主廚鴨片飯、埔里山泉鹽滷豆花、溫補煲湯、無農藥合鴨米料理，以及泡完湯最對味的居酒屋與和牛壽喜燒。`,
+        tip: `仁愛路「正好」與德陽街「正常」門牌與店名相近，入座前先核對；正好鮮肉小籠包建議 12:00 前到，避免排隊過長或酸辣湯提早售罄。`
+      },
+      {
+        id: `highway56`,
+        code: `ZONE 03 · SEC 5–6 & TRANSIT`,
+        name: `礁溪路五、六段轉運帶`,
+        roads: `礁溪路五段・礁溪路六段・公園北路`,
+        transport: `walk`,
+        transportLabel: `溫泉公園與轉運站步行圈`,
+        summary: `串聯湯圍溝北端、礁溪溫泉公園與轉運站的機能美食帶。集結早上即開的第一站蔥油餅、傍晚出攤的頂好與現擀張家蔥油餅，還可體驗邊泡足湯邊吃樂山拉麵，並一站採買九宮格奶油麵包與奶凍捲伴手禮。`,
+        tip: `樂山溫泉拉麵尖峰時段記得先抽號碼牌；礁溪路五至六段是礁溪著名的伴手禮與麵包帶，離開前搭乘國道客運前順手採買最順路。`
+      },
+      {
+        id: `zhongshan`,
+        code: `ZONE 04 · ZHONGSHAN OLD ST`,
+        name: `中山路一、二段舊街日常`,
+        roads: `中山路一段・中山路二段・公園路`,
+        transport: `walk`,
+        transportLabel: `舊街生活圈步行可達`,
+        summary: `最貼近礁溪在地人生活步調的老街軸線。白天有 1946 年創立的義眾魚羹、台灣百大小吃玉仁八寶冬粉與手工肉包；午後有卡滋脆皮五花肉與無菜單現撈海燒；入夜後則由羊肉湯、山友拉麵與阿亮、阿和炭烤攤接棒。`,
+        tip: `在地人帶路吃小吃往往先帶去玉仁八寶冬粉配現切豬肝與麻辣鴨血；傍晚可至來益漁行吃不加過多調味的現撈煎烤漁獲，再到三源行帶鴨賞伴手禮。`
+      },
+      {
+        id: `highway37`,
+        code: `ZONE 05 · HWY 3 & 7 FEAST`,
+        name: `省道三段與七段烤雞聚餐帶`,
+        roads: `礁溪路三段・礁溪路七段・白雲三路口`,
+        transport: `drive`,
+        transportLabel: `建議自駕或計程車（多附停車場）`,
+        summary: `家庭出遊與親友聚餐的豪邁大菜走廊。沿省道聚集甕窯雞總店、火山爆發雞、旋轉磚窯天下第一窯烤雞與石頭導熱的福哥石窯雞等烤雞名店，並有櫻桃鴨三吃、大鍋滷味三民大飯店及附停車場的玉里橋頭臭豆腐旗艦店。`,
+        tip: `假日甕窯雞與烤雞名店候位時間較長，建議離峰時段前往或先致電留雞；玉里橋頭臭豆腐礁溪店與三民大飯店相距不遠，可安排同區一次踩點。`
+      },
+      {
+        id: `foothills`,
+        code: `ZONE 06 · FOOTHILLS & FIELDS`,
+        name: `山麓田園與龍潭・玉田帶`,
+        roads: `林尾路・白石腳路・白雲路・興農路・玉龍路・玉民路・開蘭路`,
+        transport: `drive`,
+        transportLabel: `建議自駕或計程車（空ㄟ需換接駁）`,
+        summary: `藏身在翠綠稻田、山腰與龍潭湖畔的慢旅行美食帶。囊括可俯瞰蘭陽平原與龜山島的景觀茶屋、夜景窯烤披薩、田間玻璃屋抹茶山蛋糕、當日鮮魚定食、鹽磚客製烤魚，以及用鐵串像烤玉米般旋轉炙烤的玉田碳烤香腸。`,
+        tip: `空ㄟ農場需於白石腳路山腳換乘專屬免費接駁車，建議天還亮時上山兼賞落日與百萬夜景；玉田碳烤香腸週二至五白天營業，假日亦常吸引大量車潮。`
+      }
+    ];
+
+    const SHOPS = [
+      // === ZONE 1: STATION WALK ===
+      {
+        id: `keshi-scallion`,
+        name: `柯氏蔥油餅`,
+        zone: `station`,
+        category: `noodle`,
+        times: [`breakfast`, `snack`],
+        transport: `walk`,
+        rating: `Google 4.2★`,
+        signature: `加蛋蔥油餅（三種特製沾醬自刷）`,
+        desc: `飄香超過 50 年的礁溪排隊名物，網路評價上萬則。採餅皮與雞蛋分開半油煎炸，將三星蔥加在半熟蛋上再蓋上餅皮，外皮酥脆而內部蓬鬆柔軟如小蛋糕。提供蒜蓉醬油、招牌甜辣醬與鹹辣椒醬，內行推薦「不辣」刷蒜蓉＋甜辣、「要辣」刷甜辣＋鹹辣椒。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段128號`,
+        hours: `09:00–18:00（售完為止，週三公休）`,
+        phone: `0972-158-603`,
+        price: `銅板小吃`
+      },
+      {
+        id: `wuji-peanut-ice`,
+        name: `吳記花生捲冰淇淋`,
+        zone: `station`,
+        category: `snack`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `Google 4.5★`,
+        signature: `現刨麥芽花生捲冰淇淋（加香菜與兩球叭噗）`,
+        desc: `緊鄰柯氏蔥油餅的礁溪下午茶黃金搭檔。老闆以木工刨刀現場將花生糖磚刮成細緻雪片粉末，鋪在較具彈性與濕度的全麥潤餅皮上，包入芋頭、鳳梨果實等兩大球傳統叭噗冰淇淋與香菜，冷熱交替、香甜不膩。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段128號`,
+        hours: `10:30–18:00（週二公休）`,
+        phone: `0919-214-781`,
+        price: `約 NT$50／份`
+      },
+      {
+        id: `yizhenxiang-bakery`,
+        name: `義珍香烘焙坊（礁溪直營店）`,
+        zone: `station`,
+        category: `cafe`,
+        times: [`breakfast`, `snack`],
+        transport: `walk`,
+        rating: `在地必買老麵包店`,
+        signature: `爆漿饅頭、鮮奶吐司、濃郁奶油包`,
+        desc: `頗具復古風格的礁溪知名麵包坊，以撕開會爆出濃郁內餡的「爆漿饅頭」、蒸包與香滑鮮奶吐司聞名。店內貼心備有烤箱供購買後馬上加熱，約下午 1 點左右架上麵包品項最齊全。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段161號`,
+        hours: `09:00–21:00`,
+        phone: `03-988-0927`,
+        price: `銅板烘焙／伴手禮`
+      },
+      {
+        id: `heping-tofu`,
+        name: `和平豆花（礁溪店）`,
+        zone: `station`,
+        category: `snack`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `部落客評分 8/10`,
+        signature: `焦香古早味豆花（自選 2–3 種配料）、芋圓仙草奶凍`,
+        desc: `位在路口轉角、觀光客與本地人都喜愛的傳統木桌豆花店。豆花口感帶著熟悉的焦香古早味，可自由搭配 2 至 3 種新鮮配料，夏天亦有檸檬愛玉，冬季則推出暖胃的紅豆湯與燒仙草。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段151號`,
+        hours: `依店家公告（日間至晚間）`,
+        phone: `03-988-1157`,
+        price: `人均約 NT$50`
+      },
+      {
+        id: `firstday-brunch`,
+        name: `初 firstday food 早午餐`,
+        zone: `station`,
+        category: `noodle`,
+        times: [`breakfast`],
+        transport: `walk`,
+        rating: `人氣早午餐`,
+        signature: `三星蔥蔥雞熱壓吐司、蜂蜜核桃乳酪帕里尼、卡通拉花拿鐵`,
+        desc: `清晨 06:30 即開門營業的礁溪路四段人氣早午餐店，主打多款創意手作熱壓吐司與帕里尼（如香蕉培根、三星蔥蔥雞），搭配附有可愛卡通拉花的手作拿鐵，適合搭車抵達礁溪的第一餐。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段22號`,
+        hours: `06:30–14:30（週二公休）`,
+        phone: `03-988-1513`,
+        price: `平價早午餐`
+      },
+      {
+        id: `qingzhen-breakfast`,
+        name: `清珍早點`,
+        zone: `station`,
+        category: `noodle`,
+        times: [`breakfast`],
+        transport: `walk`,
+        rating: `車站傳統早點`,
+        signature: `蔥燒餅、鹹豆漿、飯糰、酥餅`,
+        desc: `位於礁溪火車站步行圈的在地經典中式早點，手工揉烤的蔥燒餅蔥香濃郁、外皮酥脆，配上一碗熱呼呼的鹹豆漿或飽滿飯糰，是在地人日常的晨間元氣來源。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段208號`,
+        hours: `早餐時段營業`,
+        phone: `03-988-9658`,
+        price: `銅板早點`
+      },
+      {
+        id: `kuali-izakaya`,
+        name: `跨力酒食`,
+        zone: `station`,
+        category: `izakaya`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `Google 4.7★`,
+        signature: `牛肉串、櫻桃鴨胸、烤午仔魚、烏龍麵／粄條`,
+        desc: `店名取自台語「看你」，象徵隨興自在、想吃什麼都行的親切風格。位在礁溪路麥當勞斜對面，主打炭火串燒、烤物與下酒菜，並提供生啤酒、清酒與調酒，是泡完湯後三五好友續攤小酌的隱藏版深夜食堂。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段193號`,
+        hours: `晚間至深夜時段`,
+        phone: `0975-397-175`,
+        price: `居酒屋小酌`
+      },
+      {
+        id: `laochia`,
+        name: `老家 LAO CHIA`,
+        zone: `station`,
+        category: `noodle`,
+        times: [`breakfast`, `meal`, `snack`],
+        transport: `walk`,
+        rating: `車站步行圈人氣店`,
+        signature: `脆皮冰花鍋貼、小籠湯包、水果手搖飲`,
+        desc: `坐落於礁溪路四段，將酥脆金黃的冰花鍋貼、多汁小籠湯包與清爽水果手搖飲結合在一起，無論當作早午餐或午後輕食都很方便。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段40號`,
+        hours: `依店家公告`,
+        phone: `03-988-2166`,
+        price: `平價輕食`
+      },
+      {
+        id: `fangfang-shop`,
+        name: `芳芳商店`,
+        zone: `station`,
+        category: `cafe`,
+        times: [`breakfast`, `meal`, `snack`],
+        transport: `walk`,
+        rating: `早午餐與咖啡`,
+        signature: `塔可飯、早午餐盤、咖啡`,
+        desc: `位在礁溪路四段的風格小店，供應份量紮實的早午餐盤、風味塔可飯與手調咖啡，適合想在步行圈內找個舒服座位悠閒用餐的旅人。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段109號`,
+        hours: `依店家公告`,
+        phone: `03-988-5266`,
+        price: `早午餐價位`
+      },
+      {
+        id: `nobel-jiaoxi`,
+        name: `諾貝爾（礁溪店）`,
+        zone: `station`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `宜蘭經典伴手禮`,
+        signature: `奶凍捲、鳳梨酥、蛋糕`,
+        desc: `來到礁溪必逛的知名伴手禮門市之一，距離車站極近，招牌各口味奶凍捲與鳳梨酥適合回程前順手採買帶回家。`,
+        address: `宜蘭縣礁溪鄉礁溪路四段68號`,
+        hours: `依店家公告`,
+        phone: `03-988-5919`,
+        price: `伴手禮`
+      },
+      {
+        id: `chunjuanbo`,
+        name: `春捲伯（礁溪店）`,
+        zone: `station`,
+        category: `snack`,
+        times: [`meal`, `snack`],
+        transport: `walk`,
+        rating: `Google 4.5★（逾2000則好評）`,
+        signature: `比手掌大溪蝦地瓜籤蝦餅、多汁韭菜春捲`,
+        desc: `在地人氣路邊攤，只賣春捲和蝦餅兩樣卻讓遊客一套套搶買。「蝦餅」在地瓜籤上鋪約四隻溪蝦炸得金黃香酥，地瓜清甜、蝦味濃郁，建議不沾醬直接吃；「春捲」則包滿香甜多汁的韭菜與酥脆外衣。`,
+        address: `宜蘭縣礁溪鄉育龍路21號`,
+        hours: `日間至傍晚（售完為止）`,
+        phone: `03-928-5307`,
+        price: `銅板價`
+      },
+      {
+        id: `125-beef-soup`,
+        name: `125 台南牛肉湯`,
+        zone: `station`,
+        category: `seafood`,
+        times: [`breakfast`, `meal`, `dinner`],
+        transport: `walk`,
+        rating: `車站正對面名店`,
+        signature: `月見牛肉湯（附滾燙高湯自淋）、牛肉燥飯與白飯吃到飽`,
+        desc: `就在礁溪火車站正對面，每日由台南直送溫體牛肉。人氣「月見牛肉湯」將溫體牛肉片鋪滿碗中、中央打入生蛋黃，由顧客自行淋上滾燙高湯調整熟度，內用更享牛肉燥飯與白飯無限續碗。`,
+        address: `宜蘭縣礁溪鄉溫泉路9號`,
+        hours: `12:00–15:00、17:00–22:00（週二 09:00 開門）`,
+        phone: `現場洽詢`,
+        price: `平價鍋湯主食`
+      },
+
+      // === ZONE 2: TANGWEIGOU CORE ===
+      {
+        id: `zhenghao-dumpling`,
+        name: `正好鮮肉小籠包（礁溪店）`,
+        zone: `tangweigou`,
+        category: `snack`,
+        times: [`meal`, `snack`],
+        transport: `walk`,
+        rating: `Google 4.4★ · 平民版宜蘭鼎泰豐`,
+        signature: `一籠 10 顆爆汁鮮肉小籠包、酸辣湯、奶茶／豆漿`,
+        desc: `在地人與觀光客一致推薦的必吃湯包！現場手工現包現蒸，小籠包皮薄透光看得到翠綠三星蔥，咬下瞬間鮮甜肉汁滿溢。內餡已調味只提供辣椒，酸辣湯料多順口，建議 12 點前來避開長龍與完售。`,
+        address: `宜蘭縣礁溪鄉仁愛路122號`,
+        hours: `週一~五 10:30–14:00、16:00–19:00；週六 09:30–15:00（週一公休，請依現場公告）`,
+        phone: `0965-500-700`,
+        price: `小籠包約 NT$100–110／酸辣湯 NT$35／飲品 NT$20`
+      },
+      {
+        id: `zhengchang-dumpling`,
+        name: `正常鮮肉小湯包（礁溪店）`,
+        zone: `tangweigou`,
+        category: `snack`,
+        times: [`breakfast`, `meal`],
+        transport: `walk`,
+        rating: `德陽宮對面巷內人氣名店`,
+        signature: `鮮肉小籠湯包、冰豆漿`,
+        desc: `位在德陽宮對面巷子裡，還沒走近就能看見蒸籠裊裊炊煙。店面雖小卻天天排滿人龍，早上七點即開賣，皮薄餡滿會爆汁，是許多早鳥旅人的小籠湯包首選。`,
+        address: `宜蘭縣礁溪鄉德陽街1號`,
+        hours: `07:00–13:00、16:00–19:00（週二公休）`,
+        phone: `03-988-7276`,
+        price: `銅板平價`
+      },
+      {
+        id: `chenwangji-duck`,
+        name: `陳旺記鴨片飯`,
+        zone: `tangweigou`,
+        category: `meal`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `會讓人上癮的在地鴨片飯`,
+        signature: `鴨片飯（五片以上藥膳香鴨肉）、各式鴨肉料理`,
+        desc: `由五星級主廚掌廚的湯圍溝平價名店。招牌「鴨片飯」豪邁鋪滿五片以上帶有淡雅藥膳香氣的嫩鴨肉片，再淋上肥瘦適中、香氣濃郁的特製滷汁，讓人一口接一口停不下來，飽足感極強。`,
+        address: `宜蘭縣礁溪鄉德陽路30號`,
+        hours: `11:00–14:00、16:00–19:00（週四公休）`,
+        phone: `0908-040-560`,
+        price: `銅板平價`
+      },
+      {
+        id: `longye-soup`,
+        name: `龍爺鳳娘湯品（龍鳳湯品礁溪總店）`,
+        zone: `tangweigou`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `Google 4.6★ · 評分 9/10`,
+        signature: `胡椒豬肚雞湯、花膠花旗參烏骨雞湯、烏魚子明太子炒飯、菊花豆腐`,
+        desc: `泡完溫泉後喝一碗最舒暢的溫補系特色餐廳！以「喝湯養身」為概念，嚴選新鮮食材與多種中藥材慢火熬煮，湯頭濃郁溫潤不燥熱。另有烏魚子炒飯、茶油麵線與楊枝甘露、菊花豆腐等甜品。`,
+        address: `宜蘭縣礁溪鄉德陽路30號`,
+        hours: `午晚餐時段（依店家公告）`,
+        phone: `0981-500-168`,
+        price: `人均約 NT$150 起`
+      },
+      {
+        id: `baishui-tofu`,
+        name: `白水豆花`,
+        zone: `tangweigou`,
+        category: `snack`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `湯圍溝必吃排隊甜品`,
+        signature: `麥芽糖花生鹽滷豆花（可選桃膠或粉圓配料）`,
+        desc: `以埔里山泉水製作的綿密鹽滷豆花，豆漿香氣純淨自然，上頭撒滿現刨麥芽花生糖粉與畫龍點睛的香菜（不敢吃可免加），搭配Ｑ彈粉圓或滋潤桃膠，平日也常常需要排隊。`,
+        address: `宜蘭縣礁溪鄉仁愛路23號`,
+        hours: `午後至晚間（售完為止）`,
+        phone: `0968-023-785`,
+        price: `甜品價位`
+      },
+      {
+        id: `xingbao-scallion`,
+        name: `星寶蔥達人（礁溪店）`,
+        zone: `tangweigou`,
+        category: `noodle`,
+        times: [`breakfast`, `snack`, `meal`],
+        transport: `walk`,
+        rating: `三星蔥農自營`,
+        signature: `蚊香造型三星蔥派、三星蔥油餅、紅豆煎餅`,
+        desc: `由三星蔥農親自經營，招牌「三星蔥派」捲入整段鮮甜三星蔥呈現吸睛蚊香造型，外皮酥脆、咬下蔥汁最飽滿；另有蔥油餅可搭配豆腐醬作早點，亦有半成品可買回家自行香煎。`,
+        address: `宜蘭縣礁溪鄉德陽路68號（另一門市位於礁溪路五段7號）`,
+        hours: `早場至晚間（依店家公告）`,
+        phone: `0918-685-686`,
+        price: `銅板小吃`
+      },
+      {
+        id: `heyami-duck`,
+        name: `合鴨米灶腳`,
+        zone: `tangweigou`,
+        category: `meal`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `合鴨農法永續品牌`,
+        signature: `鴨香飯、菜脯蔥蛋、養生燉鴨湯套餐`,
+        desc: `採用「稻鴨共存」無毒永續農法孕育出合鴨米與合鴨。鴨肉套餐 CP 值極高，鴨肉切盤軟嫩不乾柴，搭配滷白菜、菜脯蔥蛋與滿滿藥材熬煮、鮮甜清爽的養生燉鴨湯，是在地與遊客不斷回訪的美味。`,
+        address: `宜蘭縣礁溪鄉信義路23號`,
+        hours: `週三~一 11:00–14:00、17:00–20:00；週二 11:00–21:00`,
+        phone: `03-988-6730`,
+        price: `平價套餐`
+      },
+      {
+        id: `weimei-wonton`,
+        name: `味美扁食 & 抄手麵`,
+        zone: `tangweigou`,
+        category: `noodle`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `評分 8/10`,
+        signature: `紅油抄手、香濃麻醬麵、魚丸湯`,
+        desc: `用餐環境明亮乾淨的台式麵食小館。招牌紅油抄手用料紮實，搭配店家獨門醬汁十分開胃；麻醬麵香氣濃郁卻不過油，配一碗清爽魚丸湯就是飽足感十足的古早味一餐。`,
+        address: `宜蘭縣礁溪鄉育才路7號`,
+        hours: `午晚餐時段`,
+        phone: `現場洽詢`,
+        price: `人均約 NT$80`
+      },
+      {
+        id: `green-stinky-tofu`,
+        name: `綠色臭豆腐`,
+        zone: `tangweigou`,
+        category: `snack`,
+        times: [`snack`, `dinner`],
+        transport: `walk`,
+        rating: `湯圍溝特色小攤`,
+        signature: `天然發酵綠色臭豆腐、爽脆泡菜`,
+        desc: `湯圍溝周邊充滿話題性的在地特色臭豆腐攤，以特殊草本天然滷水發酵呈現淡綠色澤，外酥內嫩搭配酸甜泡菜，是泡湯散步途中不可錯過的另類小吃。`,
+        address: `宜蘭縣礁溪鄉仁愛路22-1號`,
+        hours: `午後至晚間`,
+        phone: `0919-312-971`,
+        price: `銅板價`
+      },
+      {
+        id: `richang-izakaya`,
+        name: `日嚐こんばんは（礁溪店）`,
+        zone: `tangweigou`,
+        category: `izakaya`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `高 CP 值人氣居酒屋`,
+        signature: `炭香串燒、現撈生魚片、天婦羅、炒菜鍋物`,
+        desc: `每日傍晚 5 點開門不久即客滿的高人氣居酒屋，採 QR code 點餐。主廚用料實在且份量慷慨，串燒帶著迷人炭香且口感濕潤，搭配現撈生魚片與天婦羅，平日也一位難求。`,
+        address: `宜蘭縣礁溪鄉德陽路95號`,
+        hours: `17:00–01:00（週三公休）`,
+        phone: `03-988-0807`,
+        price: `居酒屋平實消費`
+      },
+      {
+        id: `maizui-izakaya`,
+        name: `買醉串燒酒場（德陽店）`,
+        zone: `tangweigou`,
+        category: `izakaya`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `湯圍溝宵夜酒場`,
+        signature: `炭火串燒、泰國蝦、大溪現撈漁貨、鍋物`,
+        desc: `德陽路上的深夜串燒酒場，不只供應各式炭火串燒與暖胃鍋物，還吃得到現點現烤泰國蝦與鄰近大溪漁港直送的新鮮海產，適合三五好友聚會小酌。`,
+        address: `宜蘭縣礁溪鄉德陽路51號`,
+        hours: `晚間至深夜`,
+        phone: `0933-482-850`,
+        price: `居酒屋消費`
+      },
+      {
+        id: `linbei-izakaya`,
+        name: `林北烤好串燒居酒屋（礁溪店）`,
+        zone: `tangweigou`,
+        category: `izakaya`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `Google 4.3★ · 炒飯王季軍`,
+        signature: `得獎櫻花蝦炒飯、炭火羊肉串、酒蒸蛤蜊`,
+        desc: `緊鄰湯圍溝溫泉公園的人氣居酒屋。除雞牛豬與海鮮蔬菜串燒外，店內「櫻花蝦炒飯」曾榮獲臺灣炒飯王第二屆經典美味組季軍，搭配酒蒸蛤蜊與清酒、調酒最對味。`,
+        address: `宜蘭縣礁溪鄉溫泉路48號`,
+        hours: `晚間至深夜`,
+        phone: `03-988-6511`,
+        price: `居酒屋消費`
+      },
+      {
+        id: `daren-milk`,
+        name: `大人牛乳`,
+        zone: `tangweigou`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `頂級日式乳品甜點`,
+        signature: `頂級日式咖啡牛乳、咖啡牛乳達克瓦茲、冰淇淋`,
+        desc: `隱身在忠孝路上的日系文青飲品甜點鋪，以香醇濃厚的頂級咖啡牛乳、酥軟達克瓦茲與特製冰淇淋聞名，泡完湯來一瓶冰涼咖啡牛乳十分寫意。`,
+        address: `宜蘭縣礁溪鄉忠孝路15號1樓`,
+        hours: `日間至晚間`,
+        phone: `現場洽詢`,
+        price: `甜點飲品`
+      },
+      {
+        id: `furo-cafe`,
+        name: `咖啡浴 FURO CAFE`,
+        zone: `tangweigou`,
+        category: `cafe`,
+        times: [`breakfast`, `snack`],
+        transport: `walk`,
+        rating: `日式澡堂風格咖啡館`,
+        signature: `厚切生吐司、抹茶拿鐵、特調氣泡飲`,
+        desc: `呼應礁溪溫泉文化的日式澡堂主題咖啡店，潔白磁磚空間充滿巧思，主打鬆軟香甜的厚切生吐司與手刷抹茶拿鐵，是非常受歡迎的午茶歇腳處。`,
+        address: `宜蘭縣礁溪鄉德陽街3號`,
+        hours: `依店家公告`,
+        phone: `03-988-8056`,
+        price: `咖啡輕食`
+      },
+      {
+        id: `sunshine-hotpot`,
+        name: `陽光什鍋`,
+        zone: `tangweigou`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `評分 9/10`,
+        signature: `麻香燒酒鍋、石頭爆炒鍋、自製紅茶與百香果冰沙無限暢飲`,
+        desc: `環境愜意放鬆的人氣個人鍋物店，座位數不多建議提前訂位。提供麻香燒酒、石頭爆炒與川味麻辣等湯底搭配新鮮肉品海鮮與菜盤，自助吧還有店家自製紅茶與百香果冰沙無限暢飲。`,
+        address: `宜蘭縣礁溪鄉仁愛路176號`,
+        hours: `午晚餐時段`,
+        phone: `建議提前訂位`,
+        price: `人均約 NT$350`
+      },
+      {
+        id: `le4343-sukiyaki`,
+        name: `礁溪最美壽喜燒（@l.e4343）`,
+        zone: `tangweigou`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `高質感和牛壽喜燒吃到飽`,
+        signature: `和牛饗宴吃到飽、豚骨與壽喜燒鴛鴦鍋、菜車桌邊服務`,
+        desc: `鄰近多家溫泉飯店，步行至火車站約 15 分鐘（對面路口旁有停車場）。90 分鐘吃到飽提供 6 種湯底可選鴛鴦鍋，有專人推菜車服務夾取洗選葉菜，油花迷人的和牛與豬羊品質驚豔。`,
+        address: `宜蘭縣礁溪鄉忠孝路43號`,
+        hours: `11:30–14:30、17:30–21:30`,
+        phone: `需另加 10% 服務費`,
+        price: `不到千元可享和牛饗宴`
+      },
+      {
+        id: `jiutiaoniu-beef`,
+        name: `九條牛牛肉麵（礁溪總店）`,
+        zone: `tangweigou`,
+        category: `noodle`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `泡湯後暖胃麵食`,
+        signature: `清燉牛肉麵、紅燒牛肉麵`,
+        desc: `位在德陽路上的在地牛肉麵名店，提供清燉與紅燒兩種濃郁湯頭並可自選麵條，泡完溫泉後來一碗熱騰騰的牛肉麵暖心又飽足。`,
+        address: `宜蘭縣礁溪鄉德陽路（總店）`,
+        hours: `午晚餐時段`,
+        phone: `現場洽詢`,
+        price: `平價麵食`
+      },
+      {
+        id: `ruyi-bistro`,
+        name: `如意小館`,
+        zone: `tangweigou`,
+        category: `meal`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `德陽路家常合菜`,
+        signature: `三星蔥豬肉水餃、酸辣湯、家常合菜`,
+        desc: `隱藏在德陽路上的親切家常餐館，皮 Q 餡鮮的三星蔥豬肉水餃搭配酸辣湯深受常客喜愛，也適合小家庭點幾道家常熱炒合菜共享。`,
+        address: `宜蘭縣礁溪鄉德陽路151號`,
+        hours: `午晚餐時段`,
+        phone: `03-988-2437`,
+        price: `平價家常菜`
+      },
+      {
+        id: `zhengji-peanut-ice`,
+        name: `鄭記花生捲冰淇淋`,
+        zone: `tangweigou`,
+        category: `snack`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `德陽路散步甜品`,
+        signature: `花生捲冰淇淋、杯裝古早味芋冰`,
+        desc: `位於德陽路的人氣古早味冰品攤，除現刨花生捲冰淇淋外，也提供方便邊走邊吃的杯裝芋頭叭噗冰。`,
+        address: `宜蘭縣礁溪鄉德陽路12號`,
+        hours: `日間至傍晚`,
+        phone: `現場洽詢`,
+        price: `銅板甜品`
+      },
+
+      // === ZONE 3: HIGHWAY 5-6 & TRANSIT ===
+      {
+        id: `leshan-ramen`,
+        name: `樂山溫泉拉麵`,
+        zone: `highway56`,
+        category: `noodle`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `邊泡足湯邊吃麵`,
+        signature: `日式拉麵、清甜溫泉蔬菜`,
+        desc: `湯圍溝畔最具礁溪特色的打卡名店！戶外座位區設有溫熱足湯，讓旅人能夠體驗雙腳泡溫泉、雙手捧拉麵的獨特樂趣，別忘了加點脆甜的在地溫泉蔬菜，尖峰時段記得先抽號碼牌。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段108巷1號`,
+        hours: `午晚餐時段`,
+        phone: `03-988-8637`,
+        price: `平價拉麵`
+      },
+      {
+        id: `dinghao-scallion`,
+        name: `頂好蔥油餅`,
+        zone: `highway56`,
+        category: `noodle`,
+        times: [`snack`, `dinner`],
+        transport: `walk`,
+        rating: `湯圍溝旁傍晚名攤`,
+        signature: `炸蛋蔥油餅（蔥量十足）`,
+        desc: `湯圍溝公園旁的餐車型外帶名攤，下午時段才開賣（週間有公休）。現炸的炸蛋蔥油餅麵香與青蔥香氣撲鼻，是許多旅客傍晚泡完湯在溫泉街散步時順路必買的一份熱點心。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段（湯圍溝公園旁）`,
+        hours: `下午至傍晚（週間有公休，請依攤商公告）`,
+        phone: `現場排隊購買`,
+        price: `銅板小吃`
+      },
+      {
+        id: `firststop-scallion`,
+        name: `第一站蔥油餅`,
+        zone: `highway56`,
+        category: `noodle`,
+        times: [`breakfast`, `snack`],
+        transport: `walk`,
+        rating: `早餐場唯一開賣蔥油餅`,
+        signature: `古早蛋餅口感蔥油餅（生蔥免費加）`,
+        desc: `礁溪蔥油餅四強中唯一早上就開門的一家！外酥內 Q 帶著古早味蛋餅的柔和口感，最大亮點是「生蔥免費加」，午後即收攤，早起想吃蔥油餅不必等下午。`,
+        address: `宜蘭縣礁溪鄉礁溪路六段・公園北路口`,
+        hours: `早晨開賣至下午收攤`,
+        phone: `現場排隊購買`,
+        price: `銅板小吃`
+      },
+      {
+        id: `zhangjia-scallion`,
+        name: `張家蔥油餅`,
+        zone: `highway56`,
+        category: `noodle`,
+        times: [`meal`, `snack`, `dinner`],
+        transport: `walk`,
+        rating: `Google 4.1★`,
+        signature: `螺旋現煎爆蔥蔥油餅、自製蔥花蝦餅、蔥花肉餅`,
+        desc: `隱身在騎樓下的排隊小攤，每份皆現點現擀麵皮、鋪入三大盆當日現製滿滿蔥餡後捲成螺旋狀再油煎約 5 分鐘至兩面金黃。除招牌蔥油餅外，更獨賣自製餡料的蔥花蝦餅與蔥花肉餅。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段68號`,
+        hours: `12:00–20:00（售完為止）`,
+        phone: `現場排隊購買`,
+        price: `銅板小吃`
+      },
+      {
+        id: `bread-butter-bakery`,
+        name: `The Bread & Butter Bakery 奶油麵包（礁溪旗艦店）`,
+        zone: `highway56`,
+        category: `cafe`,
+        times: [`breakfast`, `snack`],
+        transport: `walk`,
+        rating: `轉運站旁歐風烘焙坊`,
+        signature: `九宮格奶油麵包、可頌、蛋塔、早午餐盤`,
+        desc: `位於礁溪轉運站旁的人氣烘焙旗艦店，一推開門便瀰漫剛出爐麵包與奶油的溫柔香氣。招牌奶油麵包外層微金黃、撕開奶香入口即化，搭配黑咖啡或醇厚拿鐵堪稱完美早晨或午後時光。`,
+        address: `宜蘭縣礁溪鄉礁溪路六段35號`,
+        hours: `早午餐與下午茶時段`,
+        phone: `03-987-0020`,
+        price: `烘焙／早午餐`
+      },
+      {
+        id: `yishunxuan-jiaoxi`,
+        name: `奕順軒（礁溪店）`,
+        zone: `highway56`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `宜蘭超人氣伴手禮`,
+        signature: `芋頭奶凍捲、桂圓蛋糕、金棗蛋糕、台式麵包`,
+        desc: `幾乎每位旅人離開礁溪都會提上一袋的知名麵包與伴手禮店。綿密海綿蛋糕包裹香滑芋泥與奶凍的芋頭奶凍捲，以及充滿宜蘭風情的金棗蛋糕、桂圓蛋糕最受歡迎。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段96號`,
+        hours: `日間至晚間`,
+        phone: `03-987-6336`,
+        price: `伴手禮／麵包`
+      },
+      {
+        id: `weijie-tapioca`,
+        name: `魏姐包心粉圓（礁溪一店）`,
+        zone: `highway56`,
+        category: `snack`,
+        times: [`snack`, `dinner`],
+        transport: `walk`,
+        rating: `宜蘭經典包心粉圓`,
+        signature: `包心粉圓配雪花冰／豆花`,
+        desc: `宜蘭代表性的傳統甜品連鎖創始名店，將熱呼呼包著整顆萬丹紅豆的 Q 彈包心粉圓與冰涼豆花或雪花冰分開盛裝，淋上去的瞬間享受冷熱交織的豐富口感。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段35號`,
+        hours: `午後至晚間`,
+        phone: `03-988-9566`,
+        price: `銅板甜品`
+      },
+      {
+        id: `bluecity-izakaya`,
+        name: `藍城燒貨 BlueCity 炭火串燒屋`,
+        zone: `highway56`,
+        category: `izakaya`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `Google 4.5★`,
+        signature: `炭火串燒、海鮮、炸物、特調飲品`,
+        desc: `礁溪路五段上的宵夜好去處，每日傍晚五點營業至凌晨一點。無論是剛泡完溫泉或想跟好友聊天小酌，現烤炭火串燒、鮮美烤海鮮配特調飲品都非常紓壓。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段150號`,
+        hours: `17:00–01:00`,
+        phone: `03-988-9596`,
+        price: `居酒屋消費`
+      },
+      {
+        id: `urashima-seafood`,
+        name: `浦島漁夫食堂`,
+        zone: `highway56`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `轉運站旁鮮魚料理`,
+        signature: `活體海鮮、日式料理、現撈漁獲餐點`,
+        desc: `鄰近礁溪轉運站的日式海鮮食堂，主打新鮮活體海產與每日漁獲料理，搭客運抵達或離開前都能輕鬆享受大海滋味。`,
+        address: `宜蘭縣礁溪鄉礁溪路六段26號`,
+        hours: `午晚餐時段`,
+        phone: `03-988-8963`,
+        price: `海鮮定食／單點`
+      },
+      {
+        id: `xiaoshiba`,
+        name: `小食粑`,
+        zone: `highway56`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `礁溪路五段新派伴手禮`,
+        signature: `抹茶布朗尼、古早味創新點心（冷熱皆宜）`,
+        desc: `結合古早味米食概念與西式甜點的新穎小店，招牌抹茶外皮包裹濃郁巧克力布朗尼，還提供熱食與冰鎮兩種吃法，價格親切又適合當作特色伴手禮。`,
+        address: `宜蘭縣礁溪鄉礁溪路五段（近車站與轉運站）`,
+        hours: `依店家公告`,
+        phone: `現場洽詢`,
+        price: `平價點心`
+      },
+      {
+        id: `keelung-chicken`,
+        name: `基隆甕仔雞（礁溪分店）`,
+        zone: `highway56`,
+        category: `chicken`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `礁溪路六段烤雞合菜`,
+        signature: `甕仔雞、各式台式合菜`,
+        desc: `位於礁溪路六段靠近轉運站與國道入口處的甕仔雞餐廳，免進鬧區即可享用香酥手撕全雞與合菜。`,
+        address: `宜蘭縣礁溪鄉礁溪路六段256-1號`,
+        hours: `午晚餐時段`,
+        phone: `現場洽詢`,
+        price: `多人聚餐合菜`
+      },
+
+      // === ZONE 4: ZHONGSHAN OLD STREET ===
+      {
+        id: `yuren-babaodongfen`,
+        name: `玉仁八寶冬粉（旗艦店／廟口店）`,
+        zone: `zhongshan`,
+        category: `noodle`,
+        times: [`meal`, `dinner`, `latenight`],
+        transport: `walk`,
+        rating: `評分 9/10 · 台灣百大小吃`,
+        signature: `八寶冬粉、麻醬乾麵配餛飩湯、現切豬肝、腐皮香菜捲、麻辣鴨血`,
+        desc: `榮獲台灣百大小吃的礁溪限定在地美味！一碗八寶冬粉鋪滿肉羹、花枝、魷魚、蛋腸等澎湃配料，湯頭甘甜爽口；在地人最常點麻醬乾麵配餛飩湯及現切豬肝等開胃小菜，旗艦店週日更營業至凌晨兩點。`,
+        address: `旗艦店：中山路一段326號／廟口店：中山路二段131號`,
+        hours: `旗艦店 11:00–20:00（週五至20:30、週日至02:00，週二公休）`,
+        phone: `03-988-1232（旗艦店）／03-988-4665（廟口店）`,
+        price: `人均約 NT$150`
+      },
+      {
+        id: `taiyi-crispy-pork`,
+        name: `太一脆皮五花肉`,
+        zone: `zhongshan`,
+        category: `snack`,
+        times: [`snack`, `dinner`],
+        transport: `walk`,
+        rating: `卡滋脆皮肉人氣攤`,
+        signature: `脆皮五花豬（附洋蔥與柚香醃蘿蔔）`,
+        desc: `號稱一公斤豬肉只烤得出 550 克精華的脆皮五花肉！咬下去卡滋卡滋作響，油脂香氣在口中化開，隨餐貼心附贈爽脆洋蔥與解膩的柚香醃製蘿蔔。`,
+        address: `宜蘭縣礁溪鄉中山路二段117號`,
+        hours: `午後至晚間`,
+        phone: `現場購買`,
+        price: `中份雙人組合 NT$200`
+      },
+      {
+        id: `laiyi-seafood`,
+        name: `來益漁行海燒`,
+        zone: `zhongshan`,
+        category: `seafood`,
+        times: [`dinner`],
+        transport: `walk`,
+        rating: `二代無菜單現撈海燒`,
+        signature: `當日大溪／烏石港現撈海魚煎烤`,
+        desc: `傳承至第二代的現撈海產無菜單小店，依每日大溪與烏石港進港漁獲及客人偏好料理方式簡易煎烤，不加過多化學調味，完整吃出食材本身的鮮甜彈牙，也可外帶回民宿享用。`,
+        address: `宜蘭縣礁溪鄉中山路二段106號`,
+        hours: `16:00–21:30（週一公休）`,
+        phone: `現場洽詢`,
+        price: `依當日漁獲計價`
+      },
+      {
+        id: `shanyou-ramen`,
+        name: `山友拉麵`,
+        zone: `zhongshan`,
+        category: `noodle`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `Google 4.8★`,
+        signature: `豚骨三星蔥拉麵、無敵拉麵、唐揚雞`,
+        desc: `充滿濃厚日式風情、在溫泉街擁有超高評價的拉麵專賣店。將香醇豚骨湯頭結合脆甜滿滿的在地三星蔥，搭配外酥內嫩的日式唐揚雞，深受拉麵控喜愛。`,
+        address: `宜蘭縣礁溪鄉中山路二段187號`,
+        hours: `11:30–21:00`,
+        phone: `03-988-3251`,
+        price: `拉麵價位`
+      },
+      {
+        id: `onebowl-lamb`,
+        name: `礁溪一碗小羊肉`,
+        zone: `zhongshan`,
+        category: `seafood`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `在地暖胃宵夜名店`,
+        signature: `羊肉湯、羊肉炒飯、滷味`,
+        desc: `天冷或泡完湯想喝熱湯的首選，清香溫潤的羊肉湯搭配鍋氣十足的羊肉炒飯與滷味小菜，是在地人夜晚暖胃的口袋清單。`,
+        address: `宜蘭縣礁溪鄉中山路二段85號`,
+        hours: `傍晚至宵夜時段`,
+        phone: `03-987-2956`,
+        price: `平價小吃`
+      },
+      {
+        id: `yipinguo-hotpot`,
+        name: `億品鍋（礁溪店）`,
+        zone: `zhongshan`,
+        category: `seafood`,
+        times: [`meal`, `dinner`, `latenight`],
+        transport: `walk`,
+        rating: `高 CP 值平價個人鍋`,
+        signature: `濃郁起司牛奶鍋、南瓜牛奶鍋、無限自助吧`,
+        desc: `用餐環境寬敞舒適的小火鍋名店！每鍋 170 元起即可享用免費自助吧，包含白飯與王子麵、意麵、蕾絲麵、雞絲麵等多種副食、飲品區及杜老爺與布拉芙兩款冰淇淋任食。`,
+        address: `宜蘭縣礁溪鄉中山路二段45號`,
+        hours: `11:00–23:00`,
+        phone: `現場候位`,
+        price: `NT$170 起`
+      },
+      {
+        id: `yizhong-fish`,
+        name: `義眾魚羹之家`,
+        zone: `zhongshan`,
+        category: `noodle`,
+        times: [`breakfast`, `meal`],
+        transport: `walk`,
+        rating: `1946 年創立老字號`,
+        signature: `魚羹、米粉羹`,
+        desc: `創立於 1946 年的礁溪舊街代表性老味道！傳承近八十年的手工魚羹與古早味米粉羹，湯頭鮮甜不膩，是許多礁溪人從小吃到大的記憶。`,
+        address: `宜蘭縣礁溪鄉中山路一段`,
+        hours: `早午餐時段`,
+        phone: `現場洽詢`,
+        price: `銅板小吃`
+      },
+      {
+        id: `zhongshi-meat`,
+        name: `礁溪鐘氏肉羹`,
+        zone: `zhongshan`,
+        category: `noodle`,
+        times: [`breakfast`, `meal`],
+        transport: `walk`,
+        rating: `在地人從小吃到大`,
+        signature: `肉羹湯、肉羹麵`,
+        desc: `中山路二段的傳統肉羹老店，肉羹紮實有嚼勁、湯頭清甜順口，泡湯前先來一碗熱呼呼的肉羹麵最能墊胃。`,
+        address: `宜蘭縣礁溪鄉中山路二段`,
+        hours: `早午餐時段`,
+        phone: `現場洽詢`,
+        price: `銅板小吃`
+      },
+      {
+        id: `jiaoxi-baozi`,
+        name: `礁溪包子饅頭專賣店`,
+        zone: `zhongshan`,
+        category: `snack`,
+        times: [`breakfast`, `snack`],
+        transport: `walk`,
+        rating: `舊街排隊蒸籠老店`,
+        signature: `現蒸鮮肉包、手工饅頭`,
+        desc: `中山路一段舊街上每到出爐時間總大排長龍的老字號包子饅頭攤！外皮鬆軟帶著老麵香氣，現蒸鮮肉包肉餡飽滿多汁，常有限購規定。`,
+        address: `宜蘭縣礁溪鄉中山路一段218號`,
+        hours: `日間出爐時段`,
+        phone: `03-988-2410`,
+        price: `銅板價`
+      },
+      {
+        id: `red-vermicelli`,
+        name: `礁溪紅麵線（大腸紅麵線）`,
+        zone: `zhongshan`,
+        category: `noodle`,
+        times: [`breakfast`, `meal`, `snack`],
+        transport: `walk`,
+        rating: `舊街古早味`,
+        signature: `大腸麵線、紅麵線`,
+        desc: `位於中山路二段的人氣麵線小店，滑順紅麵線配上入味滷大腸，簡單一碗卻充滿濃濃古早味。`,
+        address: `宜蘭縣礁溪鄉中山路二段145號`,
+        hours: `日間至晚間`,
+        phone: `03-987-2747`,
+        price: `銅板小吃`
+      },
+      {
+        id: `bambino-gelato`,
+        name: `Bambino 邦比諾義式冰淇淋`,
+        zone: `zhongshan`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `造型義式冰淇淋`,
+        signature: `沙皮狗造型冰、蜜香紅茶義式冰淇淋`,
+        desc: `結合宜蘭茶香與創意造型的手工義式冰淇淋店，除了超逼真可愛的「沙皮狗造型冰」外，蜜香紅茶等水果茶口味清爽細緻，大小朋友都喜歡。`,
+        address: `宜蘭縣礁溪鄉中山路一段189號`,
+        hours: `午後時段`,
+        phone: `03-987-5215`,
+        price: `甜點冰品`
+      },
+      {
+        id: `aliang-ahe-bbq`,
+        name: `阿亮烤肉 & 阿和烤肉`,
+        zone: `zhongshan`,
+        category: `izakaya`,
+        times: [`dinner`, `latenight`],
+        transport: `walk`,
+        rating: `中山路二段雙強宵夜碳烤`,
+        signature: `烤肉串、烤雞翅、鹽酥雞、鹽酥蝦`,
+        desc: `中山路二段最熱鬧的兩家台式宵夜碳烤與炸物名攤！分別位於 64 號與 134-1 號，傍晚開烤後香氣四溢，是泡完湯買回飯店配啤酒的完美下酒宵夜。`,
+        address: `阿亮：中山路二段64號／阿和：中山路二段134之1號`,
+        hours: `傍晚至宵夜時段`,
+        phone: `0919-900-265（阿亮）／03-987-2605（阿和）`,
+        price: `銅板串烤`
+      },
+      {
+        id: `fuqi-stirfry`,
+        name: `福氣海鮮快炒小吃`,
+        zone: `zhongshan`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `walk`,
+        rating: `在地人激推高 CP 值快炒`,
+        signature: `宜蘭特色炸卜肉、現炒海鮮`,
+        desc: `不論平假日用餐時間總是高朋滿座的人氣快炒店！必點外皮裹麵糊炸得金黃酥脆、鹹甜涮嘴的宜蘭特色「炸卜肉」，餐點份量充足又價格親民（另有公園路二店）。`,
+        address: `一店：中山路二段164號／二店：公園路20號`,
+        hours: `11:00–14:30、17:00–21:30（一店週三休；二店週四休）`,
+        phone: `03-988-7552（一店）／03-988-7225（二店）`,
+        price: `平價快炒合菜`
+      },
+      {
+        id: `sanyuanxing`,
+        name: `礁溪三源行 & 冰雪雪花冰`,
+        zone: `zhongshan`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `老街採買與消暑代表`,
+        signature: `三源行臘味鴨賞肉酥／冰雪牛奶花生雪花冰`,
+        desc: `逛中山路二段必收的兩家經典老字號：三源行（46號）專門販售宜蘭臘味鴨賞、肉酥與肉乾伴手禮；冰雪礁溪店（91號）則以綿密香濃的牛奶與花生雪花冰陪伴旅人消暑。`,
+        address: `三源行：中山路二段46號／冰雪：中山路二段91號`,
+        hours: `日間至晚間`,
+        phone: `03-988-3329（三源行）／03-988-0085（冰雪）`,
+        price: `平價冰品與伴手禮`
+      },
+      {
+        id: `wildchild-wheelcake`,
+        name: `野小孩吃車輪餅配咖啡`,
+        zone: `zhongshan`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `walk`,
+        rating: `創意口味車輪餅`,
+        signature: `花生捲冰淇淋車輪餅、榴槤起司車輪餅、手沖咖啡`,
+        desc: `極具創意的散步點心攤，把宜蘭招牌「花生捲冰淇淋」直接包進熱呼呼的車輪餅裡，還有重口味控最愛的榴槤起司口味，配上一杯咖啡剛剛好。`,
+        address: `宜蘭縣礁溪鄉中山路二段117-1號`,
+        hours: `午後時段`,
+        phone: `03-988-9788`,
+        price: `銅板下午茶`
+      },
+      {
+        id: `ding-pancake-mochi`,
+        name: `丁掌櫃衢州烤餅 & 李傳仁手工麻糬`,
+        zone: `zhongshan`,
+        category: `snack`,
+        times: [`snack`, `dinner`],
+        transport: `walk`,
+        rating: `舊街特色點心`,
+        signature: `浙江衢州烤餅、現點現做手工麻糬與大福`,
+        desc: `中山路一段少見的外省風味丁掌櫃衢州烤餅，香脆帶勁；沿街往礁溪路一段則有現點現做的李傳仁手工麻糬與大福，口感軟 Q 適合帶回旅宿當宵夜。`,
+        address: `丁掌櫃：中山路一段／李傳仁：礁溪路一段`,
+        hours: `午後至晚間`,
+        phone: `現場洽詢`,
+        price: `銅板點心`
+      },
+
+      // === ZONE 5: HIGHWAY 3 & 7 FEAST ===
+      {
+        id: `wengyaoji-main`,
+        name: `甕窯雞（礁溪總店）`,
+        zone: `highway37`,
+        category: `chicken`,
+        times: [`breakfast`, `meal`, `dinner`],
+        transport: `drive`,
+        rating: `礁溪味覺地標`,
+        signature: `龍眼荔枝木手撕甕窯雞、雞油拌飯、溫泉炒時蔬`,
+        desc: `屹立礁溪逾三十年的烤雞傳奇！嚴選放山雞以龍眼、荔枝木古法甕烤，烤出焦糖油亮外皮與飽滿肉汁。隨桌附布手套與塑膠手套豪邁手撕，搭配雞油拌飯與時蔬最過癮，假日建議先致電留雞。`,
+        address: `宜蘭縣礁溪鄉礁溪路七段7號`,
+        hours: `09:00–22:00`,
+        phone: `0918-717-288`,
+        price: `多人聚餐合菜`
+      },
+      {
+        id: `volcano-chicken`,
+        name: `火山爆發雞`,
+        zone: `highway37`,
+        category: `chicken`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `礁溪路七段烤雞巨頭`,
+        signature: `火山爆發雞、中藥浸泡烤雞、熱炒時蔬`,
+        desc: `礁溪路七段另一大排隊烤雞巨頭！全雞先浸泡於特製中藥醬汁入味，再進大灶以龍眼木高溫烘烤，雞皮薄脆如紙、戴上手套撕開瞬間雞汁宛如火山爆發般湧出。`,
+        address: `宜蘭縣礁溪鄉礁溪路七段39號`,
+        hours: `午晚餐時段`,
+        phone: `03-988-8119`,
+        price: `多人聚餐合菜`
+      },
+      {
+        id: `no1-kiln-chicken`,
+        name: `天下第一窯烤雞`,
+        zone: `highway37`,
+        category: `chicken`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `旋轉磚窯＋整顆蒜頭同烤`,
+        signature: `旋轉磚窯烤雞、桌邊剝雞服務、免費雞油豬油白飯吃到飽`,
+        desc: `以獨家旋轉磚窯搭配龍眼荔枝木燻烤，雞肚裡還塞入整顆蒜頭一起烤得綿軟香甜，連雞胸肉也鮮嫩不柴，店家更提供桌邊剝雞與擺盤服務。必點金莎豆腐、藥膳竹筒蝦、蔥爆山豬肉炒溫泉空心菜，且內用白飯、雞油與豬油免費續用。`,
+        address: `宜蘭縣礁溪鄉礁溪路三段42號`,
+        hours: `11:00–21:00（週三公休）`,
+        phone: `03-928-9577`,
+        price: `價位適中・多圓桌`
+      },
+      {
+        id: `fuge-stone-chicken`,
+        name: `福哥石窯雞`,
+        zone: `highway37`,
+        category: `chicken`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `總統級石窯雞`,
+        signature: `台東黑羽土雞石窯雞、椒鹽魷魚、蒜蓉鮮蚵、炒水蓮`,
+        desc: `位於上國道必經的白雲三路與礁溪路交叉口，紅磚農村外觀宛如回阿嬤家吃飯般溫馨。選用台東黑羽土雞不直接接觸明火，改以石頭導熱方式悶熟，油脂感低卻極為軟嫩多汁，雞油混沾胡椒鹽是老饕最愛吃法。`,
+        address: `宜蘭縣礁溪鄉白雲三路11號`,
+        hours: `11:00–20:30`,
+        phone: `現場候位或洽詢`,
+        price: `人均約 NT$300–400`
+      },
+      {
+        id: `yuli-stinky-tofu`,
+        name: `玉里橋頭臭豆腐（礁溪旗艦店）`,
+        zone: `highway37`,
+        category: `snack`,
+        times: [`meal`, `snack`, `dinner`],
+        transport: `drive`,
+        rating: `Google 4.0★ · 花蓮名店旗艦分店`,
+        signature: `三溫炸臭豆腐（鋪滿白蘿蔔絲、泡菜與九層塔）、瓶裝豆漿紅茶`,
+        desc: `省道旁超大店面並附設專屬停車場！臭豆腐經過三種油溫炸得外酥內嫩，切開讓孔洞吸飽醬汁，上方鋪滿大量清新爽口的白蘿蔔絲、手工台式泡菜與九層塔，再配一瓶甘醇順口的古早味豆漿紅茶堪稱絕配。`,
+        address: `宜蘭縣礁溪鄉礁溪路三段56號`,
+        hours: `11:00–19:00`,
+        phone: `03-988-2233`,
+        price: `銅板小吃`
+      },
+      {
+        id: `sanmin-hotel`,
+        name: `三民大飯店`,
+        zone: `highway37`,
+        category: `snack`,
+        times: [`breakfast`, `meal`],
+        transport: `drive`,
+        rating: `超人氣大鍋滷味名店`,
+        signature: `滷肉飯、滷豬大腸、大鍋古早味滷味`,
+        desc: `店名雖叫大飯店，實為礁溪超夯的傳奇大鍋滷味小吃店！一大鍋慢火滷製的豬大腸、花干、肉類任君夾取，配一碗香濃滷肉飯，距離玉里橋頭臭豆腐極近，可一次順遊（四城站步行約 20 分鐘或自駕）。`,
+        address: `宜蘭縣礁溪鄉礁溪路三段22號`,
+        hours: `10:00–15:00`,
+        phone: `03-988-4675`,
+        price: `銅板小吃`
+      },
+      {
+        id: `royal-garden`,
+        name: `皇家花園餐廳`,
+        zone: `highway37`,
+        category: `chicken`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `粵式脆皮烤雞代表`,
+        signature: `粵式脆皮烤雞、熱炒合菜`,
+        desc: `礁溪路七段知名的團體合菜餐廳，與台式甕窯雞不同，主打皮脆肉嫩的粵式脆皮烤雞及豐富多樣的熱炒合菜。`,
+        address: `宜蘭縣礁溪鄉礁溪路七段109號`,
+        hours: `午晚餐時段`,
+        phone: `03-988-8777`,
+        price: `團體聚餐合菜`
+      },
+      {
+        id: `cherry-duck-museum`,
+        name: `鴨の夢想飛行館（櫻桃谷）`,
+        zone: `highway37`,
+        category: `chicken`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `宜蘭櫻桃鴨三吃名店`,
+        signature: `櫻桃鴨三吃、烤鴨、各式鴨肉料理`,
+        desc: `以宜蘭著名的櫻桃鴨料理聞名，適合家庭或親友揪團點一組豐盛的烤鴨多吃饗宴，空間寬敞好停車。`,
+        address: `宜蘭縣礁溪鄉礁溪路七段72號`,
+        hours: `午晚餐時段`,
+        phone: `03-987-3222`,
+        price: `多人聚餐合菜`
+      },
+      {
+        id: `shuiwei-lamb`,
+        name: `水尾羊肉爐（礁溪總店） & 帝煲瓦罐煨湯館`,
+        zone: `highway37`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `省道溫補鍋湯雙選`,
+        signature: `水尾羊肉爐羊肉炒麵／帝煲瓦罐煨湯套餐`,
+        desc: `省道上適合秋冬泡湯後進補的兩大人氣湯鍋店：七段的水尾羊肉爐主打羊肉爐、羊雜與羊肉炒麵；三段的帝煲瓦罐煨湯館則提供傳統慢火熬煮的瓦罐煨湯套餐。`,
+        address: `水尾：礁溪路七段1號／帝煲：礁溪路三段176號`,
+        hours: `午晚餐時段`,
+        phone: `03-988-0676（水尾）／03-988-8388（帝煲）`,
+        price: `鍋物與套餐消費`
+      },
+
+      // === ZONE 6: FOOTHILLS & FIELDS ===
+      {
+        id: `kong-ei-farm`,
+        name: `空ㄟ農場`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`snack`, `dinner`, `latenight`],
+        transport: `drive`,
+        rating: `Google 4.5★ · 百萬夜景首選`,
+        signature: `義大利原裝窯爐現烤薄脆披薩、千層麵、鬆餅`,
+        desc: `搶占 IG 版面的礁溪最浪漫夜景咖啡廳！全區與中央大樹掛滿閃亮燈串，建議天亮前搭接駁車上山一次收穫夕陽與蘭陽平原百萬夜景。義大利原裝進口窯爐現烤的義式披薩皮薄不油膩、酥脆多汁。`,
+        address: `宜蘭縣礁溪鄉白石腳路157巷31號（需於山腳轉乘免費接駁車）`,
+        hours: `15:00–23:00`,
+        phone: `0912-089-795`,
+        price: `景觀咖啡與窯烤披薩`
+      },
+      {
+        id: `matcha-mountain-cafe`,
+        name: `抹茶山下`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `drive`,
+        rating: `五峰旗旁田園玻璃屋`,
+        signature: `晴天抹茶山蛋糕、山形提拉米蘇、小熊拿鐵、西瓜造型麵包`,
+        desc: `距五峰旗瀑布約 10 分鐘車程，坐落在綠油油田野間的落地玻璃屋咖啡廳！以日本進口抹茶粉創作立體「晴天抹茶山戚風蛋糕」搭海鹽感生乳奶霜，還有雙層口感的「山形提拉米蘇」與可愛西瓜吐司伴手禮，建議提前訂位。`,
+        address: `宜蘭縣礁溪鄉林尾路42之25號`,
+        hours: `日間至傍晚（建議先電話訂座）`,
+        phone: `0935-843-656`,
+        price: `平價造型甜點`
+      },
+      {
+        id: `amaze-maze`,
+        name: `A.maze 兔子迷宮礁溪浴場`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`meal`, `snack`],
+        transport: `drive`,
+        rating: `林美知名拍照莊園`,
+        signature: `彩虹蛋糕、雲朵冰沙、特調飲品`,
+        desc: `林尾路上的熱門景觀打卡地標，繽紛建築造景適合親子與好友拍照留念，館內供應彩虹蛋糕與雲朵冰沙等精緻下午茶。`,
+        address: `宜蘭縣礁溪鄉林尾路42-9號`,
+        hours: `日間至傍晚`,
+        phone: `03-988-7848`,
+        price: `景觀餐廳`
+      },
+      {
+        id: `dailyblossom-cafe`,
+        name: `蒔花咖啡 dailyblossom cafe & more`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`breakfast`, `snack`],
+        transport: `drive`,
+        rating: `十六結田野純白咖啡館`,
+        signature: `開放式三明治、鬆餅、手沖咖啡、氣泡飲`,
+        desc: `佇立於十六結農田間的純白異國風咖啡屋，採光極佳，主打精緻豐富的開放式三明治、酥香鬆餅與手沖咖啡。`,
+        address: `宜蘭縣礁溪鄉十六結路23-17號`,
+        hours: `日間至傍晚`,
+        phone: `03-988-7228`,
+        price: `早午餐／咖啡`
+      },
+      {
+        id: `nikko-teahouse`,
+        name: `日光山茶屋`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`meal`, `snack`],
+        transport: `drive`,
+        rating: `俯瞰龜山島純白茶屋`,
+        signature: `最中紅豆冰淇淋、日式焦糖小泡芙、香米麻油飯、高麗菜水餃`,
+        desc: `沿興農路山坡展開的純白極簡茶屋，居高臨下可遠眺龜山島與海岸線！除了日式甜點最中冰淇淋與焦糖小泡芙，亦供應溫暖的香米麻油飯與水餃，假日下午建議提早抵達。`,
+        address: `宜蘭縣礁溪鄉興農路322巷6號`,
+        hours: `日間至傍晚`,
+        phone: `03-987-5139`,
+        price: `茶屋午茶／輕食`
+      },
+      {
+        id: `ones-shop`,
+        name: `萬記商行 The One's Shop`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`breakfast`, `snack`],
+        transport: `drive`,
+        rating: `甜點派首選焦糖布丁`,
+        signature: `早午餐盤、焦糖布丁、提拉米蘇、咖啡`,
+        desc: `興農路上的田間質感咖啡館，不僅豐盛早午餐盤深受歡迎，手工製作的焦糖布丁與提拉米蘇更是甜點控來礁溪的必訪名單。`,
+        address: `宜蘭縣礁溪鄉興農路266-3號`,
+        hours: `日間時段`,
+        phone: `0978-838-895`,
+        price: `早午餐／甜點`
+      },
+      {
+        id: `rihai-cafe`,
+        name: `里海 CAFÉ`,
+        zone: `foothills`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `咖啡店裡賣職人鮮魚定食`,
+        signature: `當日現撈日式鮮魚定食、漁夫鍋、薑燒豬肉`,
+        desc: `雖名為咖啡館，卻是礁溪最受饕客推崇的日式鮮魚定食餐廳！主廚每日挑選當季新鮮海魚烹調成定食或漁夫鍋，一人來訪也能優雅點餐享用大海原味。`,
+        address: `宜蘭縣礁溪鄉玉龍路二段406號`,
+        hours: `午晚餐時段`,
+        phone: `03-987-1213`,
+        price: `定食價位`
+      },
+      {
+        id: `wundi-grilled-fish`,
+        name: `塭底烤魚`,
+        zone: `foothills`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `可客製文字的鹽磚烤魚`,
+        signature: `厚鹽包覆鹽味烤魚（台灣鯛）、台式熱炒、白飯吃到飽`,
+        desc: `玉龍路上的特色海鮮名店！將肉質細嫩無土味的台灣鯛以厚厚海鹽包覆烘烤，鹽磚表面還可事先客製寫字增添驚喜，敲開鹽殼瞬間魚肉多汁鮮甜，搭配熱炒與白飯吃到飽超滿足。`,
+        address: `宜蘭縣礁溪鄉玉龍路二段572號`,
+        hours: `11:00–20:30`,
+        phone: `03-988-5097`,
+        price: `合菜聚餐`
+      },
+      {
+        id: `chengxin-kitchen`,
+        name: `橙心手作料理`,
+        zone: `foothills`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `Google 4.7★`,
+        signature: `川乾豬腳、叻沙海鮮鍋、台式家常與川味香辣料理`,
+        desc: `鄰近玉龍路的高評價特色餐廳，無論喜歡台式家常菜或開胃川味香辣料理都能一次滿足，必試香氣迷人的川乾豬腳與濃郁叻沙海鮮鍋。`,
+        address: `宜蘭縣礁溪鄉玉龍路二段460-1號`,
+        hours: `11:00–14:00、17:00–20:30（週三公休）`,
+        phone: `0972-900-388`,
+        price: `手作料理合菜`
+      },
+      {
+        id: `yutian-sausage`,
+        name: `玉田碳烤香腸`,
+        zone: `foothills`,
+        category: `snack`,
+        times: [`breakfast`, `meal`, `snack`],
+        transport: `drive`,
+        rating: `Google 4.5★`,
+        signature: `鐵串旋轉碳烤細長香腸（刷獨門辣醬配生蒜）、生香腸外帶`,
+        desc: `開在玉田鄉野間的超人氣排隊攤！像烤玉米般將細長型香腸插上鐵串邊轉邊以炭火均勻炙燒，外皮薄脆不膩、內餡多汁嫩滑，刷上獨門醬汁配生蒜頭超涮嘴，也能免排隊買生香腸回家烤。`,
+        address: `宜蘭縣礁溪鄉玉民路一段229-1號`,
+        hours: `週二~五 10:00–17:30（請依店家公告）`,
+        phone: `現場購買`,
+        price: `銅板小吃`
+      },
+      {
+        id: `madeleine-cafe`,
+        name: `瑪德琳 Café de Madeleine & 定邦／三草二木咖啡`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`snack`],
+        transport: `drive`,
+        rating: `鄉野甜點咖啡群落`,
+        signature: `戚風蛋糕、法式檸檬塔、瑪德蓮／季節水果甜點與單品咖啡`,
+        desc: `散布在玉田與白雲路田園間的三間高質感咖啡甜點店：玉民路「瑪德琳」專精法式檸檬塔與瑪德蓮；白雲二路「定邦咖啡」以季節水果蛋糕捲聞名，「三草二木」則主打單品手沖配手作甜點。`,
+        address: `瑪德琳：玉民路一段300號／定邦：白雲二路173號／三草二木：白雲二路1號`,
+        hours: `日間午茶時段`,
+        phone: `03-930-5399（瑪德琳）／03-988-1981（定邦）`,
+        price: `甜點咖啡`
+      },
+      {
+        id: `family-duck-deer`,
+        name: `水鹿咖啡親子館 & 甲鳥園`,
+        zone: `foothills`,
+        category: `cafe`,
+        times: [`meal`, `snack`],
+        transport: `drive`,
+        rating: `親子同遊首選`,
+        signature: `水鹿義大利麵兒童餐／甲鳥園鴨蛋糕、鴨蛋麵包、鴨肉料理`,
+        desc: `帶小孩到礁溪必收的兩大親子友善據點！塭底路「水鹿咖啡」有寬敞空間與義大利麵、鬆餅、兒童餐；開蘭路「甲鳥園」結合生態鴨寮體驗與香濃鴨蛋糕、鴨蛋蛋捲及鴨肉料理。`,
+        address: `水鹿：塭底路3-15號／甲鳥園：開蘭路209號`,
+        hours: `日間營業`,
+        phone: `03-987-4997（水鹿）／03-928-8152（甲鳥園）`,
+        price: `親子餐廳消費`
+      },
+      {
+        id: `paoma-sausage-bo`,
+        name: `跑馬古道香腸伯`,
+        zone: `foothills`,
+        category: `snack`,
+        times: [`breakfast`, `meal`, `snack`],
+        transport: `drive`,
+        rating: `Google 4.2★ · 三十年傳奇老攤`,
+        signature: `潤餅皮包大腸包小腸（抹特製辣醬、香菜、菜脯米）`,
+        desc: `藏身跑馬古道路口逾 30 年的無招牌傳奇餐車！獨創以 Q 彈潤餅皮包裹炭烤香腸與糯米腸，抹上特製辣醬與鹹香菜脯米，層次超豐富；幸運的話還吃得到烤肉串、五花肉與甜不辣隱藏版。`,
+        address: `宜蘭縣礁溪鄉五峰路（跑馬古道路口）`,
+        hours: `10:00–18:00（請依店家公告）`,
+        phone: `現場排隊購買`,
+        price: `銅板小吃`
+      },
+      {
+        id: `longtan-lake-duo`,
+        name: `龍潭日香炸蛋蔥油餅 & 龍潭湖花蓮玉里臭豆腐`,
+        zone: `foothills`,
+        category: `snack`,
+        times: [`breakfast`, `snack`, `meal`],
+        transport: `drive`,
+        rating: `龍潭環湖散步美食`,
+        signature: `雙蛋加蔥炸蛋蔥油餅、現炸臭豆腐、土芭樂花生捲冰淇淋`,
+        desc: `前往龍潭湖風景區環湖散步的順路美食集合！大坡路「龍潭日香」的雙蛋加蔥炸蛋蔥油餅香酥過癮，旁有花蓮系臭豆腐可一次解饞；環湖道路一帶還有隱藏版土芭樂與火龍果口味花生捲冰淇淋（8:30–17:30）。`,
+        address: `日香：大坡路118號／環湖道路（龍潭村）`,
+        hours: `日間至傍晚`,
+        phone: `0919-313-071（日香）`,
+        price: `銅板小吃`
+      },
+      {
+        id: `hotel-omakase-fine`,
+        name: `明水然·樂 / 東方紅鐵板 / 酒店烤鴨與自助美饌`,
+        zone: `foothills`,
+        category: `seafood`,
+        times: [`meal`, `dinner`],
+        transport: `drive`,
+        rating: `慶祝與酒店質感饗宴`,
+        signature: `龍蝦三吃與 A5 和牛無菜單鐵板燒、港式一品烤鴨、五峰旗自助百匯`,
+        desc: `適合週年慶祝或住進溫泉酒店享受的精緻料理：二龍村「明水然·樂」主打龍蝦三吃與日本 A5 和牛；健康路「東方紅」主打無菜單鐵板海鮮；「兆品」廣式烤鴨、「長榮鳳凰」桂冠與「礁溪老爺」雲天自助餐廳及「了了礁溪」皆需預訂。`,
+        address: `明水然·樂：淇武蘭路110-7號／東方紅：健康路36號／老爺：五峰路69號`,
+        hours: `多採預約訂位制`,
+        phone: `03-988-7003（明水然·樂）／03-988-5211（老爺）`,
+        price: `精緻無菜單／酒店餐飲`
+      }
+    ];
+
+    const CATEGORY_LABELS = {
+      all: `全部料理類型`,
+      snack: `排隊小吃・傳統點心`,
+      noodle: `蔥油餅・麵食・早點`,
+      chicken: `甕窯烤雞・台式合菜`,
+      seafood: `海鮮海燒・鍋物・定食`,
+      cafe: `咖啡茶屋・甜點・伴手禮`,
+      izakaya: `居酒屋・炭烤・宵夜`
+    };
+
+    const PRESETS = {
+      walk: {
+        name: `免開車一日散步路線`,
+        ids: [`firstday-brunch`, `keshi-scallion`, `wuji-peanut-ice`, `zhenghao-dumpling`, `baishui-tofu`, `yuren-babaodongfen`, `richang-izakaya`]
+      },
+      feast: {
+        name: `自駕烤雞海鮮豪邁團`,
+        ids: [`sanmin-hotel`, `yuli-stinky-tofu`, `wengyaoji-main`, `wundi-grilled-fish`, `laiyi-seafood`, `yutian-sausage`]
+      },
+      cafe: {
+        name: `山麓咖啡甜點伴手禮控`,
+        ids: [`bread-butter-bakery`, `matcha-mountain-cafe`, `nikko-teahouse`, `ones-shop`, `kong-ei-farm`, `yishunxuan-jiaoxi`, `daren-milk`]
+      }
+    };
+
+    let appState = {
+      zone: `all`,
+      category: `all`,
+      time: `all`,
+      transport: `all`,
+      search: ``,
+      onlySaved: false,
+      savedIds: [],
+      memo: ``
+    };
+
+    let zoneChartInstance = null;
+
+    function getZoneMeta(zoneId) {
+      return ZONES.find(z => z.id === zoneId) || null;
+    }
+
+    function getFilteredShops() {
+      const q = appState.search.trim().toLowerCase();
+      return SHOPS.filter(shop => {
+        if (appState.zone !== `all` && shop.zone !== appState.zone) return false;
+        if (appState.category !== `all` && shop.category !== appState.category) return false;
+        if (appState.time !== `all` && !shop.times.includes(appState.time)) return false;
+        if (appState.transport !== `all` && shop.transport !== appState.transport) return false;
+        if (appState.onlySaved && !appState.savedIds.includes(shop.id)) return false;
+        if (q) {
+          const hay = `${shop.name} ${shop.signature} ${shop.desc} ${shop.address}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            zone: appState.zone,
+            category: appState.category,
+            time: appState.time,
+            transport: appState.transport,
+            onlySaved: appState.onlySaved,
+            savedIds: appState.savedIds,
+            memo: appState.memo
+          });
+        } catch (e) {
+          // Graceful fallback if outside host
+        }
+      }
+    }
+
+    function renderZoneTabs() {
+      const container = document.getElementById(`zone-tabs`);
+      if (!container) return;
+
+      const allCount = SHOPS.length;
+      let html = `<button type="button" class="zone-tab ${appState.zone === `all` ? `is-active` : ``}" onclick="selectZone('all')" role="tab" aria-selected="${appState.zone === `all`}">
+        <span>全部區域</span>
+        <span class="tab-count">${allCount}</span>
+      </button>`;
+
+      ZONES.forEach(z => {
+        const count = SHOPS.filter(s => s.zone === z.id).length;
+        const active = appState.zone === z.id;
+        html += `<button type="button" class="zone-tab ${active ? `is-active` : ``}" onclick="selectZone('${z.id}')" role="tab" aria-selected="${active}">
+          <span>${z.name}</span>
+          <span class="tab-count">${count}</span>
+        </button>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderSchematicHighlight() {
+      ZONES.forEach(z => {
+        const el = document.getElementById(`svg-zone-${z.id}`);
+        if (el) {
+          if (appState.zone === z.id) {
+            el.classList.add(`is-active`);
+          } else {
+            el.classList.remove(`is-active`);
+          }
+        }
+      });
+    }
+
+    function renderSpotlight() {
+      const panel = document.getElementById(`zone-spotlight`);
+      if (!panel) return;
+
+      if (appState.zone === `all`) {
+        panel.innerHTML = `
+          <div>
+            <div class="spotlight-badges">
+              <span class="label-mono">OVERVIEW · 全區總覽</span>
+              <span class="tag tag-cinnabar">6 大生活圈</span>
+              <span class="tag">${SHOPS.length} 間必吃名店</span>
+            </div>
+            <h3 class="section-title" style="margin-top: var(--space-sm);">先選交通方式，再定美食動線</h3>
+            <p class="shop-desc" style="margin-top: var(--space-sm);">
+              不開車的旅人，把重心放在<strong>車站步行圈</strong>、<strong>湯圍溝核心區</strong>與<strong>中山路一、二段舊街</strong>即可吃遍蔥油餅、小籠湯包、八寶冬粉與深夜居酒屋；開車出遊或多人聚餐，則直攻<strong>省道三至七段烤雞帶</strong>與<strong>山麓田園景觀帶</strong>。
+            </p>
+          </div>
+          <div class="spotlight-tip">
+            <strong>在地錯峰秘訣：</strong> 正好小籠包與三民大飯店建議中午前先吃；下午排柯氏蔥油餅順便買吳記花生捲冰淇淋；傍晚四點半後上山去空ㄟ農場最美。
+          </div>
+          <div>
+            <div class="label-zh" style="margin-bottom: var(--space-xs);">快速切換核心生活圈：</div>
+            <div class="spotlight-picks">
+              <button type="button" class="pick-chip" onclick="selectZone('station')">01 車站步行圈</button>
+              <button type="button" class="pick-chip" onclick="selectZone('tangweigou')">02 湯圍溝核心區</button>
+              <button type="button" class="pick-chip" onclick="selectZone('highway37')">05 省道烤雞帶</button>
+              <button type="button" class="pick-chip" onclick="selectZone('foothills')">06 山麓田園帶</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const zone = getZoneMeta(appState.zone);
+      if (!zone) return;
+      const zoneShops = SHOPS.filter(s => s.zone === zone.id);
+      const topPicks = zoneShops.slice(0, 4);
+
+      panel.innerHTML = `
+        <div>
+          <div class="spotlight-badges">
+            <span class="label-mono">${zone.code}</span>
+            <span class="tag ${zone.transport === `walk` ? `` : `tag-cinnabar`}">${zone.transportLabel}</span>
+            <span class="tag tag-sumi">收錄 ${zoneShops.length} 間</span>
+          </div>
+          <h3 class="section-title" style="margin-top: var(--space-sm);">${zone.name}</h3>
+          <div class="label-zh" style="margin-top: var(--space-xs);">主要路段：${zone.roads}</div>
+          <p class="shop-desc" style="margin-top: var(--space-sm);">${zone.summary}</p>
+        </div>
+        <div class="spotlight-tip">
+          <strong>區域動線提醒：</strong> ${zone.tip}
+        </div>
+        <div>
+          <div class="label-zh" style="margin-bottom: var(--space-xs);">本區代表必吃（點擊篩選搜尋）：</div>
+          <div class="spotlight-picks">
+            ${topPicks.map(p => `<button type="button" class="pick-chip" onclick="filterByKeyword('${p.name.split(`（`)[0].split(` `)[0]}')">${p.name.split(`（`)[0]}</button>`).join(``)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimelineState() {
+      const buttons = document.querySelectorAll(`.timeline-slot`);
+      buttons.forEach(btn => {
+        if (btn.dataset.time === appState.time) {
+          btn.classList.add(`is-active`);
+        } else {
+          btn.classList.remove(`is-active`);
+        }
+      });
+    }
+
+    function renderShopsGrid() {
+      const grid = document.getElementById(`shops-grid`);
+      const statusEl = document.getElementById(`directory-status`);
+      const filterSavedCount = document.getElementById(`filter-saved-count`);
+      const topSavedCount = document.getElementById(`top-saved-count`);
+      const onlySavedBtn = document.getElementById(`btn-only-saved`);
+      if (!grid) return;
+
+      if (filterSavedCount) filterSavedCount.textContent = String(appState.savedIds.length);
+      if (topSavedCount) topSavedCount.textContent = String(appState.savedIds.length);
+      if (onlySavedBtn) {
+        if (appState.onlySaved) {
+          onlySavedBtn.classList.add(`is-active`);
+        } else {
+          onlySavedBtn.classList.remove(`is-active`);
+        }
+      }
+
+      const filtered = getFilteredShops();
+      const zoneName = appState.zone === `all` ? `全部 6 大生活圈` : (getZoneMeta(appState.zone)?.name || ``);
+
+      if (statusEl) {
+        statusEl.textContent = `顯示 ${filtered.length} 間符合條件的店家（共 ${SHOPS.length} 間）｜目前區域：${zoneName}`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="label-mono">NO MATCHING SHOPS</div>
+            <h3 class="section-title">目前條件下沒有符合的店家</h3>
+            <p class="shop-desc">可能是同時選了「步行可達」與「省道烤雞／山麓景觀帶」，或關鍵字較嚴格。試試放寬條件即可瀏覽完整名錄。</p>
+            <button type="button" class="btn btn-primary" onclick="resetAllFilters()">重設所有篩選條件</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(shop => {
+        const zone = getZoneMeta(shop.zone);
+        const isSaved = appState.savedIds.includes(shop.id);
+        const catLabel = CATEGORY_LABELS[shop.category] || ``;
+        const transportText = shop.transport === `walk` ? `步行圈` : `自駕／接駁`;
+
+        return `
+          <article class="shop-card ${isSaved ? `is-saved` : ``}">
+            <div class="shop-card-top">
+              <div class="shop-meta-row">
+                <div class="shop-tags">
+                  <span class="tag">${zone ? zone.name : ``}</span>
+                  <span class="tag tag-sumi">${catLabel.split(`・`)[0]}</span>
+                  <span class="tag ${shop.transport === `drive` ? `tag-cinnabar` : ``}">${transportText}</span>
+                </div>
+              </div>
+              <div class="shop-header-line">
+                <h3 class="shop-name">${shop.name}</h3>
+                ${shop.rating ? `<span class="rating-badge">${shop.rating}</span>` : ``}
+              </div>
+              <div class="shop-signature">
+                <strong>必點招牌：</strong>${shop.signature}
+              </div>
+              <p class="shop-desc">${shop.desc}</p>
+            </div>
+            <div class="shop-footer">
+              <div class="shop-facts">
+                <div class="fact-line"><span class="fact-key">地址</span><span>${shop.address}</span></div>
+                <div class="fact-line"><span class="fact-key">營業</span><span>${shop.hours}</span></div>
+                <div class="fact-line"><span class="fact-key">電話</span><span>${shop.phone}</span></div>
+              </div>
+              <div class="shop-card-actions">
+                <span class="price-note">${shop.price}</span>
+                <button type="button" class="btn btn-sm ${isSaved ? `btn-accent` : `btn-primary`}" onclick="toggleSaveShop('${shop.id}')" aria-pressed="${isSaved}">
+                  <span>${isSaved ? `✓ 已存入口袋` : `＋ 加入口袋`}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderSavedItinerary() {
+      const container = document.getElementById(`saved-container`);
+      if (!container) return;
+
+      if (appState.savedIds.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: var(--space-lg);">
+            <div class="label-mono">ITINERARY EMPTY</div>
+            <p class="shop-desc">尚未加入任何店家。請在上方名錄點擊「＋ 加入口袋」，或先點擊上方「路線 A / B / C」一鍵載入經典吃貨名單。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = appState.savedIds.map((id, idx) => {
+        const shop = SHOPS.find(s => s.id === id);
+        if (!shop) return ``;
+        const zone = getZoneMeta(shop.zone);
+        return `
+          <div class="saved-item">
+            <div class="saved-item-info">
+              <span class="saved-item-name">${idx + 1}. ${shop.name}</span>
+              <span class="saved-item-sub">${zone ? zone.name : ``}｜${shop.address}</span>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="toggleSaveShop('${shop.id}')" aria-label="從口袋名單移除 ${shop.name}">移除</button>
+          </div>
+        `;
+      }).join(``);
+
+      container.innerHTML = `<div class="saved-list">${itemsHtml}</div>`;
+    }
+
+    function syncControlsToState() {
+      const searchInput = document.getElementById(`search-input`);
+      const catSelect = document.getElementById(`category-select`);
+      const timeSelect = document.getElementById(`time-select`);
+      const transSelect = document.getElementById(`transport-select`);
+      const memoInput = document.getElementById(`trip-memo`);
+
+      if (searchInput && searchInput.value !== appState.search) searchInput.value = appState.search;
+      if (catSelect) catSelect.value = appState.category;
+      if (timeSelect) timeSelect.value = appState.time;
+      if (transSelect) transSelect.value = appState.transport;
+      if (memoInput && memoInput.value !== appState.memo) memoInput.value = appState.memo;
+    }
+
+    function renderAll() {
+      syncControlsToState();
+      renderZoneTabs();
+      renderSchematicHighlight();
+      renderSpotlight();
+      renderTimelineState();
+      renderShopsGrid();
+      renderSavedItinerary();
+      updateChartHighlight();
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById(`zoneChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colorData1 = styles.getPropertyValue(`--data-1`).trim();
+      const colorData2 = styles.getPropertyValue(`--data-2`).trim();
+      const colorInk = styles.getPropertyValue(`--on-surface`).trim();
+      const colorMuted = styles.getPropertyValue(`--on-surface-variant`).trim();
+      const colorGrid = styles.getPropertyValue(`--outline-variant`).trim();
+
+      const labels = ZONES.map(z => z.name.replace(`（`, `\n`).replace(`）`, ``));
+      const counts = ZONES.map(z => SHOPS.filter(s => s.zone === z.id).length);
+
+      zoneChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `收錄店家數`,
+            data: counts,
+            backgroundColor: ZONES.map(z => z.id === appState.zone ? colorData2 : colorData1),
+            borderRadius: 2,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: function(evt, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const targetZone = ZONES[idx];
+              if (targetZone) {
+                selectZone(appState.zone === targetZone.id ? `all` : targetZone.id);
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ` 收錄 ${ctx.parsed.x} 間必吃名店（點擊切換區域）`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { stepSize: 5, color: colorMuted },
+              grid: { color: colorGrid }
+            },
+            y: {
+              ticks: { color: colorInk, font: { size: 12 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartHighlight() {
+      if (!zoneChartInstance) return;
+      const styles = getComputedStyle(document.documentElement);
+      const colorData1 = styles.getPropertyValue(`--data-1`).trim();
+      const colorData2 = styles.getPropertyValue(`--data-2`).trim();
+      zoneChartInstance.data.datasets[0].backgroundColor = ZONES.map(z => z.id === appState.zone ? colorData2 : colorData1);
+      zoneChartInstance.update();
+    }
+
+    // === Hoisted Event Handlers (for inline onclick/oninput/onchange) ===
+    function selectZone(zoneId) {
+      appState.zone = zoneId;
+      renderAll();
+      persistState();
+    }
+
+    function handleSvgKey(event, zoneId) {
+      if (event.key === `Enter` || event.key === ` `) {
+        event.preventDefault();
+        selectZone(zoneId);
+      }
+    }
+
+    function selectTimeSlot(timeId) {
+      appState.time = (appState.time === timeId) ? `all` : timeId;
+      renderAll();
+      persistState();
+      const dir = document.getElementById(`directory-section`);
+      if (dir && appState.time !== `all`) {
+        dir.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function onSearchInput(val) {
+      appState.search = val;
+      renderShopsGrid();
+    }
+
+    function onCategoryChange(val) {
+      appState.category = val;
+      renderShopsGrid();
+      persistState();
+    }
+
+    function onTimeChange(val) {
+      appState.time = val;
+      renderTimelineState();
+      renderShopsGrid();
+      persistState();
+    }
+
+    function onTransportChange(val) {
+      appState.transport = val;
+      renderShopsGrid();
+      persistState();
+    }
+
+    function filterByKeyword(keyword) {
+      appState.zone = `all`;
+      appState.category = `all`;
+      appState.time = `all`;
+      appState.transport = `all`;
+      appState.onlySaved = false;
+      appState.search = keyword;
+      renderAll();
+      const dir = document.getElementById(`directory-section`);
+      if (dir) dir.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function toggleOnlySaved() {
+      appState.onlySaved = !appState.onlySaved;
+      renderShopsGrid();
+      persistState();
+    }
+
+    function resetAllFilters() {
+      appState.zone = `all`;
+      appState.category = `all`;
+      appState.time = `all`;
+      appState.transport = `all`;
+      appState.search = ``;
+      appState.onlySaved = false;
+      renderAll();
+      persistState();
+    }
+
+    function toggleSaveShop(shopId) {
+      const idx = appState.savedIds.indexOf(shopId);
+      const feedback = document.getElementById(`itinerary-feedback`);
+      const shop = SHOPS.find(s => s.id === shopId);
+      if (idx === -1) {
+        appState.savedIds.push(shopId);
+        if (feedback && shop) feedback.textContent = `已將「${shop.name}」加入口袋名單。`;
+      } else {
+        appState.savedIds.splice(idx, 1);
+        if (feedback && shop) feedback.textContent = `已將「${shop.name}」從口袋名單移除。`;
+      }
+      renderShopsGrid();
+      renderSavedItinerary();
+      persistState();
+    }
+
+    function loadPreset(key) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      appState.savedIds = preset.ids.slice();
+      const feedback = document.getElementById(`itinerary-feedback`);
+      if (feedback) feedback.textContent = `已套用「${preset.name}」，共 ${preset.ids.length} 間店家。`;
+      renderShopsGrid();
+      renderSavedItinerary();
+      persistState();
+    }
+
+    function clearSavedShops(btn) {
+      const feedback = document.getElementById(`itinerary-feedback`);
+      if (appState.savedIds.length === 0) {
+        if (feedback) feedback.textContent = `口袋名單目前已經是空的。`;
+        return;
+      }
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再次點擊確認清空`;
+        if (feedback) feedback.textContent = `請再次點擊「清空名單」以確認清除所有已收藏店家。`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="trash-2" aria-hidden="true"></i><span>清空名單</span>`;
+      if (typeof lucide !== `undefined`) lucide.createIcons();
+      appState.savedIds = [];
+      appState.onlySaved = false;
+      if (feedback) feedback.textContent = `已清空所有口袋名單。`;
+      renderShopsGrid();
+      renderSavedItinerary();
+      persistState();
+    }
+
+    function onMemoInput(val) {
+      appState.memo = val;
+      persistState();
+    }
+
+    function scrollToItinerary() {
+      const el = document.getElementById(`itinerary-section`);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function exportItinerary() {
+      const feedback = document.getElementById(`itinerary-feedback`);
+      if (appState.savedIds.length === 0) {
+        if (feedback) feedback.textContent = `請先加入至少一間店家，再匯出行程清單。`;
+        return;
+      }
+      const lines = [
+        `礁溪在地美食口袋名單（2026 食誌匯出）`,
+        `========================================`,
+        ``
+      ];
+      appState.savedIds.forEach((id, i) => {
+        const s = SHOPS.find(x => x.id === id);
+        const z = s ? getZoneMeta(s.zone) : null;
+        if (s) {
+          lines.push(`${i + 1}. ${s.name} [${z ? z.name : ``}]`);
+          lines.push(`   必點：${s.signature}`);
+          lines.push(`   地址：${s.address}`);
+          lines.push(`   營業：${s.hours}｜電話：${s.phone}`);
+          lines.push(``);
+        }
+      });
+      if (appState.memo.trim()) {
+        lines.push(`--- 個人行程備註 ---`);
+        lines.push(appState.memo.trim());
+      }
+      const textContent = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: textContent,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `jiaoxi-food-itinerary.txt`
+        });
+        if (feedback) feedback.textContent = `已觸發下載「jiaoxi-food-itinerary.txt」。`;
+      } else {
+        const blob = new Blob([textContent], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `jiaoxi-food-itinerary.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if (feedback) feedback.textContent = `已下載「jiaoxi-food-itinerary.txt」。`;
+      }
+    }
+
+    async function initApp() {
+      // Update KPI totals accurately from data
+      const totalEl = document.getElementById(`kpi-total-shops`);
+      const walkEl = document.getElementById(`kpi-walk-shops`);
+      if (totalEl) totalEl.textContent = `${SHOPS.length} 間名店`;
+      if (walkEl) {
+        const walkCount = SHOPS.filter(s => s.transport === `walk`).length;
+        walkEl.textContent = `${walkCount} 間步行圈`;
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.zone === `string`) appState.zone = saved.zone;
+            if (typeof saved.category === `string`) appState.category = saved.category;
+            if (typeof saved.time === `string`) appState.time = saved.time;
+            if (typeof saved.transport === `string`) appState.transport = saved.transport;
+            if (typeof saved.onlySaved === `boolean`) appState.onlySaved = saved.onlySaved;
+            if (Array.isArray(saved.savedIds)) appState.savedIds = saved.savedIds;
+            if (typeof saved.memo === `string`) appState.memo = saved.memo;
+          }
+        } catch (e) {
+          // Ignore if no prior state
+        }
+      }
+
+      renderChart();
+      renderAll();
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
